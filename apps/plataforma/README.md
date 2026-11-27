@@ -13,9 +13,10 @@ Um artifact por obra é decisão de segurança: as regras do banco separam por n
 - **Configuração**: cronograma (PDF, XLSX ou CSV), planilha de custos (XLSX, CSV ou PDF) e projetos (PDF). O Claude propõe etapas, custo por etapa, ambientes e em quais ambientes cada etapa acontece. O engenheiro revisa tudo numa tela de revisão antes de gerar o painel.
 - Cronograma no modelo `modelos/cronograma_importacao.xlsx` entra direto, sem IA.
 - **Peso**: custo orçado da etapa (padrão quando há custos) ou dias úteis; dentro da etapa, dias úteis de cada serviço.
-- **Painel**: previsto × executado, desvio em p.p., atraso em dias úteis e término projetado (Earned Schedule, ISO 21508:2018), curva S, velocímetro, avanço por etapa e por ambiente, o que está atrasado, marcos e próximos 10 dias úteis.
+- **Painel**: previsto × executado, desvio em p.p., atraso em dias úteis e término projetado (Earned Schedule, ISO 21508:2018), velocímetro e curva S. Construtora e equipe veem também avanço por etapa e por ambiente, o que está atrasado, marcos e próximos 10 dias úteis.
+- **Visão do cliente**: termina na curva S.
 - **Calendário**: feriados nacionais calculados (Páscoa por Meeus), Carnaval/Sexta Santa/Corpus opcionais e feriados municipais por cidade.
-- **Papéis** (regra do banco, não só da tela): Editor configura; Colaborador lança avanço e preenche o diário (RDO, com PDF); Leitor (cliente) vê só o painel e não lê custos nem diário.
+- **Papéis** (regra do banco, não só da tela): Editor configura; Colaborador lança avanço e preenche o diário (RDO, com PDF); Leitor (cliente) vê só o painel até a curva S e não lê custos nem diário.
 
 ## Suprimentos
 Quadro Kanban: **Em cotação → Aguardando fornecedor → Aguardando aprovação → OC emitida → Contrato → Concluídas**.

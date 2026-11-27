@@ -96,6 +96,7 @@ const IA = `window.iaObra = function (p) {
   await p.evaluate(() => { location.hash = 'painel'; });
   await p.waitForSelector('#indicadores'); await p.fill('#ref', '2027-02-10'); await p.dispatchEvent('#ref', 'change'); await p.waitForTimeout(400);
   const est = await p.evaluate(() => { const e = window.ObraState.m.estado('2027-02-10'); return { P: e.previsto, E: e.executado, es: e.es, at: e.at, atraso: e.atrasoDias, sit: e.situacao }; });
+  ok(await p.$('#etapas') && await p.$('#atrasados') && await p.$('#marcos'), 'construtora continua vendo etapas, atrasos e marcos');
   ok(est.E > 0 && est.P > 0, 'painel em 10/02: previsto ' + est.P.toFixed(1) + '%, executado ' + est.E.toFixed(1) + '%, ' + est.sit + ', ES ' + (est.es && est.es.toFixed(1)) + ' / AT ' + est.at + ' (' + (est.atraso && est.atraso.toFixed(1)) + ' du)');
   await p.screenshot({ path: path.join(OUT, 'obra-painel.png'), fullPage: true });
 
@@ -140,6 +141,8 @@ const IA = `window.iaObra = function (p) {
   ok(!(await Cl.page.$('#l-data')), 'cliente não abre a tela de lançamento pelo endereço');
   await Cl.page.evaluate(() => { location.hash = 'painel'; }); await Cl.page.fill('#ref', '2027-02-10'); await Cl.page.dispatchEvent('#ref', 'change'); await Cl.page.waitForTimeout(400);
   await Cl.page.screenshot({ path: path.join(OUT, 'obra-cliente.png'), fullPage: false });
+  const secC = await Cl.page.evaluate(() => ['indicadores', 'velocimetro', 'curva-s', 'etapas', 'atrasados', 'ambientes', 'marcos', 'proximos', 'como-calcula'].filter((id) => document.getElementById(id)));
+  ok(secC.join('|') === 'indicadores|velocimetro|curva-s', 'visão do cliente termina na curva S (' + secC.join(', ') + ')');
   ok(Cl.erros.length === 0, 'sem erros de JavaScript (cliente)' + (Cl.erros.length ? ': ' + Cl.erros.slice(0, 3).join(' | ') : ''));
 
   console.log('F) Celular e tema escuro');

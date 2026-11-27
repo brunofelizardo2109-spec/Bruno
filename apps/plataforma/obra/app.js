@@ -111,7 +111,11 @@
         h('div', { class: 'card', id: 'velocimetro' }, h('h2', null, 'Velocímetro'), h('div', { class: 'chart', id: 'g-gauge' }),
           h('div', { class: 'legend' }, h('span', null, h('i', { class: 'sw', style: { background: 'var(--gold-2)' } }), 'Executado (ponteiro)'), h('span', null, h('i', { class: 'sw', style: { background: 'var(--fg)', width: '3px', height: '11px' } }), 'Previsto para a data'))),
         h('div', { class: 'card', id: 'curva-s' }, h('h2', null, 'Curva S — previsto x executado'), h('div', { class: 'chart', id: 'g-curva' }),
-          h('div', { class: 'legend' }, h('span', null, h('i', { class: 'sw', style: { background: 'var(--fg-3)' } }), 'Previsto'), h('span', null, h('i', { class: 'sw', style: { background: 'var(--gold-2)' } }), 'Executado')))),
+          h('div', { class: 'legend' }, h('span', null, h('i', { class: 'sw', style: { background: 'var(--fg-3)' } }), 'Previsto'), h('span', null, h('i', { class: 'sw', style: { background: 'var(--gold-2)' } }), 'Executado')))));
+    requestAnimationFrame(() => { desenharGauge(document.getElementById('g-gauge'), st); desenharCurva(document.getElementById('g-curva'), st); });
+    // Visão do cliente termina na curva S; o detalhamento abaixo é só da construtora e da equipe.
+    if (papel() === 'cliente') return;
+    page.append(
       tabelaEtapas(st), tabelaAtrasados(st), tabelaAmbientes(st),
       h('section', { class: 'grid two', id: 'planejamento' }, tabelaMarcos(st), tabelaProximos()),
       h('details', { class: 'card small muted', id: 'como-calcula' }, h('summary', { style: { cursor: 'pointer', color: 'var(--fg)' } }, 'Como o avanço é calculado'),
@@ -119,7 +123,6 @@
           h('p', null, 'Cada etapa do cronograma foi aberta em serviços por ambiente. O peso de cada serviço vem ' + ({ custo: 'do custo orçado da etapa', duracao: 'da duração em dias úteis da etapa', manual: 'do plano detalhado da obra' }[cfg.peso] || 'do plano') + ' e, dentro da etapa, dos dias úteis de cada serviço.'),
           h('p', null, 'Previsto: cada serviço avança por igual nos seus dias úteis (segunda a sexta, sem feriados nacionais e municipais). Executado: último percentual acumulado lançado em campo até a data. Desvio = executado − previsto, em pontos percentuais. Situação: em dia até ' + K.num((cfg.limiares || {}).ok ?? -2, 0) + ' p.p., atenção até ' + K.num((cfg.limiares || {}).atencao ?? -5, 0) + ' p.p., atrasada abaixo disso.'),
           h('p', null, 'Prazo em dias úteis pelo método Earned Schedule (ISO 21508:2018; ANSI/PMI 19-006-2019): a data em que o previsto alcança o executado de hoje, comparada com hoje. O término projetado divide a duração planejada pelo índice de desempenho de prazo SPI(t).'))));
-    requestAnimationFrame(() => { desenharGauge(document.getElementById('g-gauge'), st); desenharCurva(document.getElementById('g-curva'), st); });
   }
   const kpi = (lab, val, cap, cor) => h('div', { class: 'card kpi' }, h('span', { class: 'lab' }, lab), h('span', { class: 'val', style: cor ? { color: cor } : null }, val), h('span', { class: 'cap' }, cap));
   const barra = (e, p) => { const b = h('div', { class: 'bar' }, h('i', { style: { width: Math.max(0, Math.min(100, e)) + '%' } })); if (p != null) b.append(h('b', { style: { left: 'calc(' + Math.max(0, Math.min(100, p)) + '% - 1px)' } })); return b; };
@@ -417,7 +420,7 @@
   function vCompartilhar(c) {
     c.append(h('div', { class: 'page', style: { maxWidth: '760px' } },
       h('h1', null, 'Link do cliente'),
-      h('p', { class: 'muted' }, 'O cliente usa o mesmo endereço deste app. Quem só tem permissão de leitura vê apenas o Painel: avanço previsto x executado, curva S, o que está atrasado, marcos e próximos serviços. Lançamentos, diário, custos e configuração ficam ocultos e o banco recusa a leitura desses dados para ele.'),
+      h('p', { class: 'muted' }, 'O cliente usa o mesmo endereço deste app. Quem só tem permissão de leitura vê apenas o topo do Painel: situação da obra, previsto x executado, desvio, atraso em dias úteis, término projetado, velocímetro e curva S. Tabelas de etapas, atrasos, ambientes, marcos e programação ficam só para a construtora e a equipe. Lançamentos, diário, custos e configuração ficam ocultos e o banco recusa a leitura desses dados para ele.'),
       h('div', { class: 'card stack' }, h('h2', null, 'Como compartilhar'),
         h('ol', { class: 'stack', style: { paddingLeft: '18px', margin: 0 } },
           h('li', null, 'No claude.ai, abra este app e clique em Compartilhar.'),
