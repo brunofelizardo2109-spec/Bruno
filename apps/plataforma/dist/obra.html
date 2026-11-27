@@ -1,0 +1,2313 @@
+<title>Diário de Obra</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: shell estilo Linear (barra lateral fixa + cabeçalho fino + conteúdo denso) e quadro estilo Trello.
+   Cor: neutros levemente quentes, ouro Kasap como único acento; estados (ok/atenção/atraso) separados do acento. */
+:root {
+  --bg: #fbfbfa; --side: #f4f3f0; --surface: #ffffff; --surface-2: #f7f6f3; --hover: #efeee9; --sel: #ebe9e1;
+  --line: #e7e5df; --line-2: #d9d6ce; --fg: #1d1c1a; --fg-2: #5d5b55; --fg-3: #8e8c85;
+  --gold: #e9d439; --gold-2: #c9a800; --gold-ink: #6f6100; --gold-soft: #faf5cf; --ink: #231f20;
+  --ok: #2f9e62; --ok-soft: #e3f4ea; --warn: #c98704; --warn-soft: #fbf0d9; --bad: #d14343; --bad-soft: #fbe5e5; --info: #3b6fd4; --info-soft: #e5edfb;
+  --shadow: 0 1px 2px rgba(29, 28, 26, .06), 0 4px 12px rgba(29, 28, 26, .05); --shadow-pop: 0 12px 40px rgba(29, 28, 26, .18);
+  --f: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --r: 8px; --r-sm: 6px; --side-w: 236px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #131312; --side: #181817; --surface: #1d1d1b; --surface-2: #222220; --hover: #282826; --sel: #2f2e2b;
+  --line: #2b2a27; --line-2: #3a3935; --fg: #ecebe7; --fg-2: #aaa8a1; --fg-3: #77756f;
+  --gold: #e9d439; --gold-2: #e9d439; --gold-ink: #e9d439; --gold-soft: #35311a; --ink: #e9d439;
+  --ok: #4cc386; --ok-soft: #173326; --warn: #e5a93a; --warn-soft: #3a2d12; --bad: #f06b6b; --bad-soft: #3d1c1c; --info: #6f98ee; --info-soft: #1b2741;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .4); --shadow-pop: 0 12px 40px rgba(0, 0, 0, .55); color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #131312; --side: #181817; --surface: #1d1d1b; --surface-2: #222220; --hover: #282826; --sel: #2f2e2b;
+  --line: #2b2a27; --line-2: #3a3935; --fg: #ecebe7; --fg-2: #aaa8a1; --fg-3: #77756f;
+  --gold: #e9d439; --gold-2: #e9d439; --gold-ink: #e9d439; --gold-soft: #35311a; --ink: #e9d439;
+  --ok: #4cc386; --ok-soft: #173326; --warn: #e5a93a; --warn-soft: #3a2d12; --bad: #f06b6b; --bad-soft: #3d1c1c; --info: #6f98ee; --info-soft: #1b2741;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .4); --shadow-pop: 0 12px 40px rgba(0, 0, 0, .55); color-scheme: dark; }
+
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--fg); font: 13.5px/1.45 var(--f); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+* { box-sizing: border-box; }
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: var(--info); }
+:focus-visible { outline: 2px solid var(--gold-2); outline-offset: 1px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* ---------- shell ---------- */
+.app { display: grid; grid-template-columns: var(--side-w) minmax(0, 1fr); height: 100%; }
+.side { background: var(--side); border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; padding: 10px 8px calc(10px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px)); gap: 2px; overflow-y: auto; }
+.brand { display: flex; align-items: center; gap: 9px; padding: 6px 8px 12px; font-weight: 600; letter-spacing: -.01em; }
+.brand-mark { width: 24px; height: 24px; border-radius: 6px; background: #231f20; color: #e9d439; display: grid; place-items: center; font-weight: 700; font-size: 13px; flex: none; }
+.brand small { display: block; font-weight: 400; color: var(--fg-3); font-size: 11.5px; letter-spacing: 0; }
+.nav-sec { font-size: 11px; color: var(--fg-3); text-transform: uppercase; letter-spacing: .06em; padding: 14px 8px 4px; display: flex; justify-content: space-between; align-items: center; }
+.nav { display: flex; align-items: center; gap: 9px; padding: 6px 8px; border-radius: var(--r-sm); color: var(--fg-2); cursor: pointer; border: 0; background: none; width: 100%; text-align: left; min-height: 30px; }
+.nav:hover { background: var(--hover); color: var(--fg); }
+.nav[aria-current="page"] { background: var(--sel); color: var(--fg); font-weight: 500; }
+.nav svg { width: 16px; height: 16px; flex: none; color: var(--fg-3); }
+.nav[aria-current="page"] svg { color: var(--fg); }
+.nav .count { margin-left: auto; font-size: 11.5px; color: var(--fg-3); }
+.nav .dot { width: 8px; height: 8px; border-radius: 3px; flex: none; margin: 0 4px; }
+.side-foot { margin-top: auto; padding: 10px 8px 0; font-size: 12px; color: var(--fg-3); display: flex; align-items: center; gap: 8px; }
+.side-foot img { width: 22px; height: 22px; border-radius: 50%; }
+
+.main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.top { height: 48px; flex: none; display: flex; align-items: center; gap: 10px; padding: 0 max(16px, env(safe-area-inset-right, 0px)) 0 16px; border-bottom: 1px solid var(--line); background: var(--bg); }
+.crumbs { display: flex; align-items: center; gap: 6px; min-width: 0; font-weight: 500; }
+.crumbs span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.crumbs .sep { color: var(--fg-3); }
+.top .grow { flex: 1; }
+.menu-btn { display: none; }
+.content { flex: 1; overflow: auto; min-height: 0; }
+.page { padding: 20px max(16px, env(safe-area-inset-right, 0px)) 40px max(16px, env(safe-area-inset-left, 0px)); max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+.page.wide { max-width: none; }
+
+/* ---------- elementos ---------- */
+h1, h2, h3 { margin: 0; letter-spacing: -.015em; text-wrap: balance; }
+h1 { font-size: 20px; font-weight: 600; }
+h2 { font-size: 14.5px; font-weight: 600; }
+h3 { font-size: 13px; font-weight: 600; }
+p { margin: 0; }
+.muted { color: var(--fg-2); } .faint { color: var(--fg-3); } .small { font-size: 12px; } .mono { font-family: var(--mono); font-size: 12px; }
+.row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .row.end { justify-content: flex-end; } .row.between { justify-content: space-between; }
+.stack { display: flex; flex-direction: column; gap: 10px; } .stack.lg { gap: 18px; }
+.grid { display: grid; gap: 12px; } .grid.k { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); } .grid.two { grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); align-items: start; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 30px; padding: 0 11px; border-radius: var(--r-sm); border: 1px solid var(--line-2); background: var(--surface); cursor: pointer; white-space: nowrap; font-weight: 500; transition: background .12s, border-color .12s; }
+.btn:hover { background: var(--hover); }
+.btn:disabled { opacity: .5; cursor: default; }
+.btn svg { width: 15px; height: 15px; }
+.btn.primary { background: var(--gold); border-color: var(--gold-2); color: #231f20; }
+.btn.primary:hover { filter: brightness(.97); }
+.btn.dark { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.btn.ghost { border-color: transparent; background: none; color: var(--fg-2); }
+.btn.ghost:hover { background: var(--hover); color: var(--fg); }
+.btn.danger { color: var(--bad); }
+.btn.sm { height: 26px; padding: 0 8px; font-size: 12.5px; }
+.btn.lg { height: 38px; padding: 0 16px; }
+.icon-btn { width: 30px; padding: 0; }
+
+.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.field > span { font-size: 12px; color: var(--fg-2); font-weight: 500; }
+.input, select.input, textarea.input { height: 32px; padding: 0 10px; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--surface); width: 100%; min-width: 0; }
+textarea.input { height: auto; min-height: 72px; padding: 8px 10px; resize: vertical; }
+.input:focus { border-color: var(--gold-2); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 30%, transparent); }
+.form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; }
+.form .full { grid-column: 1 / -1; }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; min-width: 0; }
+.card.flush { padding: 0; overflow: hidden; }
+.card-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.card-b { padding: 16px; }
+.kpi { display: flex; flex-direction: column; gap: 2px; }
+.kpi .lab { font-size: 11.5px; color: var(--fg-3); text-transform: uppercase; letter-spacing: .05em; }
+.kpi .val { font-size: 24px; font-weight: 600; letter-spacing: -.02em; line-height: 1.2; }
+.kpi .cap { font-size: 12px; color: var(--fg-2); }
+
+.pill { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; border-radius: 999px; font-size: 12px; font-weight: 500; white-space: nowrap; background: var(--surface-2); color: var(--fg-2); border: 1px solid var(--line); }
+.pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: .9; }
+.pill.ok { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+.pill.warn { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.pill.bad { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+.pill.info { background: var(--info-soft); color: var(--info); border-color: transparent; }
+.pill.gold { background: var(--gold-soft); color: var(--gold-ink); border-color: transparent; }
+.pill.plain::before { display: none; }
+.tag { display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border-radius: 4px; font-size: 11.5px; background: var(--surface-2); border: 1px solid var(--line); color: var(--fg-2); white-space: nowrap; }
+
+.tw { overflow-x: auto; }
+table.t { width: 100%; border-collapse: collapse; font-size: 13px; }
+.t th { text-align: left; font-weight: 500; font-size: 12px; color: var(--fg-3); padding: 8px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; background: var(--surface); position: sticky; top: 0; z-index: 1; }
+.t td { padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.t tr:last-child td { border-bottom: 0; }
+.t tbody tr:hover td { background: var(--surface-2); }
+.t .n { text-align: right; white-space: nowrap; } .t .c { text-align: center; } .t .w { min-width: 220px; }
+.t tr.total td { font-weight: 600; border-top: 1px solid var(--line-2); }
+.t input.input { height: 28px; }
+.bar { position: relative; height: 5px; background: var(--line); border-radius: 3px; margin-top: 5px; min-width: 60px; }
+.bar > i { position: absolute; inset: 0 auto 0 0; background: var(--gold-2); border-radius: 3px; }
+.bar > b { position: absolute; top: -3px; width: 2px; height: 11px; background: var(--fg); border-radius: 1px; }
+.cellp { display: inline-block; min-width: 42px; padding: 1px 6px; border-radius: 4px; text-align: center; font-size: 12px; }
+.cellp.done { background: var(--ok-soft); color: var(--ok); } .cellp.part { background: var(--gold-soft); color: var(--gold-ink); } .cellp.zero { color: var(--fg-3); }
+
+.empty { border: 1px dashed var(--line-2); border-radius: var(--r); padding: 28px 20px; text-align: center; color: var(--fg-2); display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.empty h3 { color: var(--fg); }
+.note { border-radius: var(--r); padding: 10px 12px; font-size: 13px; display: flex; gap: 10px; align-items: flex-start; background: var(--surface-2); border: 1px solid var(--line); }
+.note.warn { background: var(--warn-soft); border-color: transparent; } .note.bad { background: var(--bad-soft); border-color: transparent; } .note.ok { background: var(--ok-soft); border-color: transparent; } .note.info { background: var(--info-soft); border-color: transparent; }
+.note svg { width: 16px; height: 16px; flex: none; margin-top: 2px; }
+.divider { height: 1px; background: var(--line); }
+.seg { display: inline-flex; border: 1px solid var(--line-2); border-radius: var(--r-sm); overflow: hidden; }
+.seg button { border: 0; background: var(--surface); padding: 0 10px; height: 28px; cursor: pointer; color: var(--fg-2); }
+.seg button[aria-pressed="true"] { background: var(--sel); color: var(--fg); font-weight: 500; }
+.seg button + button { border-left: 1px solid var(--line-2); }
+
+/* ---------- quadro (Trello) ---------- */
+.board { display: flex; gap: 12px; align-items: flex-start; overflow-x: auto; padding: 16px max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px)); min-height: 100%; }
+.col { flex: 0 0 286px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; display: flex; flex-direction: column; max-height: calc(100vh - 120px); }
+.col-h { display: flex; align-items: center; gap: 8px; padding: 10px 12px 8px; font-weight: 600; font-size: 13px; }
+.col-h .count { color: var(--fg-3); font-weight: 400; }
+.col-b { padding: 4px 8px 10px; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; min-height: 40px; }
+.col-b .hint { font-size: 12px; color: var(--fg-3); padding: 6px 4px; }
+.kcard { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 10px 11px; cursor: pointer; display: flex; flex-direction: column; gap: 7px; box-shadow: 0 1px 0 rgba(0, 0, 0, .03); text-align: left; width: 100%; transition: border-color .12s, box-shadow .12s; }
+.kcard:hover { border-color: var(--line-2); box-shadow: var(--shadow); }
+.kcard .id { font-family: var(--mono); font-size: 11.5px; color: var(--fg-3); }
+.kcard .ttl { font-weight: 500; line-height: 1.35; }
+.kcard .meta { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; font-size: 12px; color: var(--fg-2); }
+.kcard .val { margin-left: auto; font-weight: 600; color: var(--fg); }
+.status-ico { width: 14px; height: 14px; flex: none; }
+
+/* ---------- painel lateral (Linear) e modal ---------- */
+.scrim { position: fixed; inset: 0; background: rgba(20, 19, 17, .32); z-index: 40; animation: fade .15s ease; }
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(720px, 100%); background: var(--bg); border-left: 1px solid var(--line); z-index: 41; display: flex; flex-direction: column; box-shadow: var(--shadow-pop); animation: slide .18s ease; padding-top: env(safe-area-inset-top, 0px); }
+.drawer-h { display: flex; align-items: center; gap: 8px; padding: 10px max(16px, env(safe-area-inset-right, 0px)) 10px 16px; border-bottom: 1px solid var(--line); min-height: 50px; }
+.drawer-b { flex: 1; overflow-y: auto; padding: 18px max(18px, env(safe-area-inset-right, 0px)) 40px 18px; display: flex; flex-direction: column; gap: 16px; }
+.modal { position: fixed; z-index: 51; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(560px, calc(100% - 24px)); max-height: calc(100% - 40px); overflow-y: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow-pop); padding: 18px; display: flex; flex-direction: column; gap: 14px; animation: pop .14s ease; }
+.modal-scrim { z-index: 50; }
+@keyframes fade { from { opacity: 0; } } @keyframes slide { from { transform: translateX(24px); opacity: .4; } } @keyframes pop { from { transform: translate(-50%, -48%); opacity: 0; } }
+.toast-wrap { position: fixed; z-index: 60; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; gap: 8px; align-items: center; pointer-events: none; }
+.toast { background: var(--fg); color: var(--bg); padding: 9px 14px; border-radius: 8px; box-shadow: var(--shadow-pop); font-size: 13px; max-width: min(520px, calc(100vw - 32px)); animation: pop2 .16s ease; }
+.toast.bad { background: var(--bad); color: #fff; }
+@keyframes pop2 { from { transform: translateY(8px); opacity: 0; } }
+
+/* passos (stepper vertical) */
+.steps { display: flex; flex-direction: column; }
+.step { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; position: relative; padding-bottom: 18px; }
+.step::before { content: ""; position: absolute; left: 12px; top: 26px; bottom: 0; width: 2px; background: var(--line); }
+.step:last-child::before { display: none; }
+.step .num { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--line-2); display: grid; place-items: center; font-size: 12px; font-weight: 600; color: var(--fg-3); background: var(--bg); position: relative; z-index: 1; }
+.step.done .num { background: var(--ok); border-color: var(--ok); color: #fff; }
+.step.cur .num { border-color: var(--gold-2); background: var(--gold); color: #231f20; }
+.step .body { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding-top: 3px; }
+.step .body > h3 { line-height: 20px; }
+.step:not(.cur):not(.done) .body > h3 { color: var(--fg-3); font-weight: 500; }
+
+.drop { border: 1.5px dashed var(--line-2); border-radius: var(--r); padding: 16px; display: flex; flex-direction: column; gap: 8px; align-items: center; text-align: center; color: var(--fg-2); background: var(--surface); cursor: pointer; transition: border-color .12s, background .12s; }
+.drop:hover, .drop.over { border-color: var(--gold-2); background: var(--gold-soft); }
+.drop svg { width: 22px; height: 22px; color: var(--fg-3); }
+.file { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); min-width: 0; }
+.file .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+.progress { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.progress > i { display: block; height: 100%; background: var(--gold-2); width: 30%; animation: ind 1.2s ease-in-out infinite; }
+@keyframes ind { 0% { margin-left: -30%; } 100% { margin-left: 100%; } }
+.log { font-family: var(--mono); font-size: 11.5px; color: var(--fg-2); background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 8px 10px; max-height: 140px; overflow-y: auto; white-space: pre-wrap; }
+.activity { display: flex; flex-direction: column; gap: 8px; font-size: 12.5px; color: var(--fg-2); }
+.activity div { display: flex; gap: 8px; } .activity time { color: var(--fg-3); white-space: nowrap; font-size: 12px; }
+
+.chart { position: relative; min-height: 220px; }
+.chart svg { display: block; width: 100%; height: auto; }
+.chart text { fill: var(--fg-3); font-size: 11px; font-family: var(--f); }
+.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--line-2); border-radius: 6px; box-shadow: var(--shadow-pop); padding: 6px 8px; font-size: 12px; white-space: nowrap; z-index: 2; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--fg-2); }
+.sw { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+
+/* ---------- celular ---------- */
+@media (max-width: 860px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .side { position: fixed; z-index: 45; inset: 0 auto 0 0; width: min(280px, 86vw); transform: translateX(-102%); transition: transform .18s ease; box-shadow: var(--shadow-pop); padding-top: calc(10px + env(safe-area-inset-top, 0px)); }
+  .app.menu-open .side { transform: none; }
+  .menu-btn { display: inline-flex; }
+  .col { flex-basis: 84vw; max-height: none; }
+  .t td, .t th { padding: 8px 9px; }
+  .kpi .val { font-size: 21px; }
+}
+
+</style>
+<div id="app" class="app"></div>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script>
+/*
+ * avanco.js — calendário de dias úteis e cálculo do avanço físico (genérico, qualquer obra).
+ *
+ * Previsto: cada serviço avança por igual nos seus dias úteis (seg a sex, sem feriados).
+ * Executado: último % acumulado lançado para o serviço até a data.
+ * Pesos: percentuais da obra por serviço (somam 100); vêm do custo, da duração ou do plano manual.
+ * Earned Schedule (Lipke 2003; ISO 21508:2018; ANSI/PMI 19-006-2019): ES = instante em que o
+ * previsto alcança o executado de hoje. SV(t) = ES − AT (dias úteis), SPI(t) = ES/AT e
+ * término projetado = PD / SPI(t). Diferente do SPI por valor, não converge para 1 no fim da obra.
+ */
+(function (root) {
+  'use strict';
+  const pad = (n) => String(n).padStart(2, '0');
+  const iso = (t) => { const d = new Date(t); return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate()); };
+  const ms = (s) => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10));
+  const DIA = 86400000;
+
+  // Domingo de Páscoa (algoritmo de Meeus/Jones/Butcher)
+  function pascoa(y) {
+    const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+    const g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4;
+    const l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+    const mes = Math.floor((h + l - 7 * m + 114) / 31), dia = ((h + l - 7 * m + 114) % 31) + 1;
+    return Date.UTC(y, mes - 1, dia);
+  }
+  /** Feriados nacionais (Lei 662/1949, Lei 6.802/1980, Lei 14.759/2023) e datas móveis usuais. */
+  function feriadosNacionais(ano, op) {
+    op = Object.assign({ carnaval: true, sextaSanta: true, corpus: true }, op || {});
+    const f = [['01-01', 'Confraternização Universal'], ['04-21', 'Tiradentes'], ['05-01', 'Dia do Trabalho'], ['09-07', 'Independência'],
+      ['10-12', 'Nossa Senhora Aparecida'], ['11-02', 'Finados'], ['11-15', 'Proclamação da República'], ['11-20', 'Consciência Negra'], ['12-25', 'Natal']]
+      .map(([md, nome]) => ({ data: ano + '-' + md, nome }));
+    const p = pascoa(ano);
+    if (op.carnaval) f.push({ data: iso(p - 48 * DIA), nome: 'Carnaval' }, { data: iso(p - 47 * DIA), nome: 'Carnaval' });
+    if (op.sextaSanta) f.push({ data: iso(p - 2 * DIA), nome: 'Sexta-feira Santa' });
+    if (op.corpus) f.push({ data: iso(p + 60 * DIA), nome: 'Corpus Christi' });
+    return f.sort((a, b) => (a.data < b.data ? -1 : 1));
+  }
+  /** Feriados municipais: lista de {mmdd:'12-08', nome} repetidos todo ano, ou {data:'AAAA-MM-DD'} avulsos. */
+  function feriadosPeriodo(inicio, fim, op, municipais) {
+    const out = [];
+    for (let y = +inicio.slice(0, 4); y <= +fim.slice(0, 4); y++) {
+      out.push(...feriadosNacionais(y, op));
+      for (const m of municipais || []) {
+        if (m.mmdd) out.push({ data: y + '-' + m.mmdd, nome: m.nome || 'Feriado municipal' });
+        else if (m.data && +m.data.slice(0, 4) === y) out.push({ data: m.data, nome: m.nome || 'Feriado' });
+      }
+    }
+    return out.filter((f) => f.data >= inicio && f.data <= fim);
+  }
+  /** Dias úteis entre duas datas (inclusive). */
+  function diasUteis(inicio, fim, feriados) {
+    const fs = new Set((feriados || []).map((f) => (typeof f === 'string' ? f : f.data)));
+    const out = [];
+    for (let t = ms(inicio); t <= ms(fim); t += DIA) {
+      const wd = new Date(t).getUTCDay();
+      const s = iso(t);
+      if (wd !== 0 && wd !== 6 && !fs.has(s)) out.push(s);
+    }
+    return out;
+  }
+  const PRESETS = {
+    'Belo Horizonte/MG': [{ mmdd: '08-15', nome: 'Assunção de Nossa Senhora' }, { mmdd: '12-08', nome: 'Imaculada Conceição' }],
+    'São Paulo/SP': [{ mmdd: '01-25', nome: 'Aniversário de São Paulo' }, { mmdd: '07-09', nome: 'Revolução Constitucionalista (estadual)' }],
+    'Rio de Janeiro/RJ': [{ mmdd: '01-20', nome: 'São Sebastião' }, { mmdd: '04-23', nome: 'São Jorge (estadual)' }],
+    'Brasília/DF': [{ mmdd: '04-21', nome: 'Fundação de Brasília' }, { mmdd: '11-30', nome: 'Dia do Evangélico' }],
+  };
+
+  // ---------------------------------------------------------------- modelo
+  /**
+   * cfg: {inicio, termino, feriados:[iso|{data}], servicos:[{id, etapa, etapa_nome, grupo, ambiente, descricao, inicio, termino, peso}],
+   *       medicoes:[{data, criado_em, valores:{id:pct}}], limiares:{ok:-2, atencao:-5}, folga: dias úteis após o término}
+   */
+  function criar(cfg) {
+    const fimCal = iso(ms(cfg.termino) + 400 * DIA);
+    const dias = diasUteis(cfg.inicio, fimCal, cfg.feriados);
+    const ate = (d) => { let lo = 0, hi = dias.length; while (lo < hi) { const m = (lo + hi) >> 1; if (dias[m] <= d) lo = m + 1; else hi = m; } return lo; };
+    const total = cfg.servicos.reduce((s, r) => s + (Number(r.peso) || 0), 0) || 1;
+    const servicos = cfg.servicos.map((s) => {
+      const i0 = ate(s.inicio), i1 = ate(s.termino);
+      // serviço que começa em feriado/fim de semana conta a partir do próximo dia útil
+      const ini = dias[i0 - 1] === s.inicio ? i0 : i0 + 1;
+      return Object.assign({}, s, { w: (Number(s.peso) || 0) / total, _i0: ini, _i1: Math.max(ini, i1) });
+    });
+    const PD = ate(cfg.termino); // duração planejada em dias úteis
+    const lim = Object.assign({ ok: -2, atencao: -5 }, cfg.limiares || {});
+    // medições: por serviço, lista ordenada (data, criado_em)
+    const meds = [];
+    for (const m of cfg.medicoes || []) {
+      if (!m || !m.data || !m.valores) continue;
+      for (const [id, pct] of Object.entries(m.valores)) meds.push({ id, d: String(m.data), k: String(m.data) + '|' + String(m.criado_em || ''), pct: Math.max(0, Math.min(100, Number(pct))) / 100 });
+    }
+    meds.sort((a, b) => (a.k < b.k ? -1 : a.k > b.k ? 1 : 0));
+
+    const prevFrac = (s, d) => { const k = ate(d); if (k < s._i0) return 0; if (k >= s._i1) return 1; return (k - s._i0 + 1) / (s._i1 - s._i0 + 1); };
+    const execMap = (d) => { const m = new Map(); for (const x of meds) { if (x.d > d) break; m.set(x.id, x.pct); } return m; };
+    const situacao = (P, E, fem) => {
+      const a = fem ? 'a' : 'o';
+      if (E >= 99.95) return 'Concluíd' + a;
+      if (P === 0) return E > 0 ? 'Adiantad' + a : 'A iniciar';
+      const dv = E - P;
+      return dv >= lim.ok ? (dv >= 0.05 && P < 99.95 ? 'Adiantad' + a : 'Em dia') : (dv >= lim.atencao ? 'Atenção' : 'Atrasad' + a);
+    };
+
+    function curva(ref) {
+      const pts = []; const cur = new Map(); let j = 0;
+      const ultimo = Math.max(PD, ate(ref)) + 5;
+      for (let k = 1; k <= Math.min(dias.length, ultimo); k++) {
+        const d = dias[k - 1];
+        let p = 0, e = 0;
+        for (const s of servicos) p += s.w * (k < s._i0 ? 0 : k >= s._i1 ? 1 : (k - s._i0 + 1) / (s._i1 - s._i0 + 1));
+        while (j < meds.length && meds[j].d <= d) { cur.set(meds[j].id, meds[j].pct); j++; }
+        for (const s of servicos) e += s.w * (cur.get(s.id) || 0);
+        pts.push({ k, data: d, previsto: p * 100, executado: d <= ref ? e * 100 : null });
+      }
+      return pts;
+    }
+
+    function estado(ref) {
+      const ex = execMap(ref);
+      const linhas = servicos.map((s) => {
+        const p = prevFrac(s, ref), e = ex.get(s.id) || 0;
+        return Object.assign({}, s, { prev_f: p, exec_f: e, previsto: p * 100, executado: e * 100, desvio: (e - p) * 100, situacao: situacao(p * 100, e * 100) });
+      });
+      const P = linhas.reduce((a, r) => a + r.w * r.prev_f, 0) * 100;
+      const E = linhas.reduce((a, r) => a + r.w * r.exec_f, 0) * 100;
+      // Earned Schedule
+      const AT = ate(ref);
+      let ES = null;
+      if (AT > 0) {
+        let prevP = 0; ES = 0;
+        for (let k = 1; k <= dias.length; k++) {
+          let p = 0;
+          for (const s of servicos) p += s.w * (k < s._i0 ? 0 : k >= s._i1 ? 1 : (k - s._i0 + 1) / (s._i1 - s._i0 + 1));
+          p *= 100;
+          if (p >= E - 1e-9) { ES = (k - 1) + (p > prevP ? (E - prevP) / (p - prevP) : 0); break; }
+          prevP = p; ES = k;
+          if (k > PD) break;
+        }
+      }
+      const spi = AT > 0 && ES != null ? ES / Math.min(AT, Math.max(AT, 1)) : null;
+      const atrasoDias = AT > 0 && ES != null ? ES - Math.min(AT, PD + 400) : null;
+      let terminoProjetado = null;
+      if (spi && spi > 0.05 && E < 99.95 && AT >= 5) { const k = Math.ceil(PD / spi); terminoProjetado = dias[Math.min(dias.length, k) - 1] || null; }
+      if (E >= 99.95) terminoProjetado = null;
+      const ultimaMedicao = meds.filter((m) => m.d <= ref).map((m) => m.d).pop() || null;
+      return {
+        ref, linhas, previsto: P, executado: E, desvio: E - P, falta: 100 - E,
+        diasDecorridos: Math.min(AT, PD), diasTotal: PD, iniciada: ref >= cfg.inicio,
+        situacao: situacao(P, E, true), es: ES, at: AT, spi, atrasoDias, terminoProjetado, ultimaMedicao,
+      };
+    }
+
+    function agrupar(linhas, chave, ordem) {
+      const g = new Map();
+      for (const r of linhas) { const k = r[chave]; if (!g.has(k)) g.set(k, []); g.get(k).push(r); }
+      const keys = ordem ? ordem.filter((k) => g.has(k)).concat([...g.keys()].filter((k) => !ordem.includes(k))) : [...g.keys()];
+      return keys.map((k) => {
+        const rs = g.get(k); const w = rs.reduce((a, r) => a + r.w, 0) || 1;
+        const P = rs.reduce((a, r) => a + r.w * r.prev_f, 0) / w * 100, E = rs.reduce((a, r) => a + r.w * r.exec_f, 0) / w * 100;
+        return { chave: k, linhas: rs, peso: w * 100, previsto: P, executado: E, desvio: E - P, situacao: situacao(P, E, true),
+          inicio: rs.reduce((a, r) => (r.inicio < a ? r.inicio : a), rs[0].inicio), termino: rs.reduce((a, r) => (r.termino > a ? r.termino : a), rs[0].termino) };
+      });
+    }
+
+    function proximos(ref, n) {
+      const prox = dias.filter((d) => d > ref).slice(0, n || 10);
+      if (!prox.length) return { de: null, ate: null, linhas: [] };
+      const de = prox[0], ateD = prox[prox.length - 1];
+      const ex = execMap(ref);
+      const linhas = servicos.filter((s) => s.inicio <= ateD && s.termino >= de && (ex.get(s.id) || 0) < 1)
+        .map((s) => Object.assign({}, s, { executado: (ex.get(s.id) || 0) * 100 }))
+        .sort((a, b) => (a.inicio < b.inicio ? -1 : a.inicio > b.inicio ? 1 : String(a.id) < String(b.id) ? -1 : 1));
+      return { de, ate: ateD, linhas };
+    }
+
+    return { dias, ate, servicos, PD, curva, estado, agrupar, proximos, prevFrac, dataDoDiaUtil: (k) => dias[k - 1] || null };
+  }
+
+  /** Distribui serviços de uma etapa entre equipes em paralelo (cada equipe pega o próximo quando termina). */
+  function sequenciar(etapaIni, etapaFim, itens, equipes, feriados) {
+    const dias = diasUteis(etapaIni, etapaFim, feriados);
+    const n = dias.length || 1;
+    const durTot = itens.reduce((s, i) => s + (i.duracao || 1), 0);
+    const escala = Math.min(1, (n * Math.max(1, equipes)) / durTot);
+    const lanes = new Array(Math.max(1, equipes)).fill(0);
+    return itens.map((it) => {
+      const dur = Math.max(1, Math.round((it.duracao || 1) * escala));
+      let j = 0; for (let k = 1; k < lanes.length; k++) if (lanes[k] < lanes[j]) j = k;
+      const a = Math.min(lanes[j], n - 1), b = Math.min(a + dur - 1, n - 1);
+      lanes[j] = b + 1;
+      return Object.assign({}, it, { inicio: dias[a] || etapaIni, termino: dias[b] || etapaFim });
+    });
+  }
+
+  const api = { pascoa: (y) => iso(pascoa(y)), feriadosNacionais, feriadosPeriodo, diasUteis, criar, sequenciar, PRESETS, iso, ms };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Avanco = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/*
+ * xlsx-engine.js — leitura e preenchimento de planilhas .xlsx direto no XML.
+ *
+ * Por que XML e não uma biblioteca de planilha: reescrever o arquivo inteiro
+ * (SheetJS/ExcelJS) perde logo, desenhos, estilos e mesclagens do modelo da
+ * empresa. Aqui só as células com tags {{...}} são tocadas; o resto do arquivo
+ * sai byte a byte como entrou.
+ *
+ * Regras do modelo (documentadas no guia de modelos):
+ *  - Tag escalar: {{obra_nome}}. Célula que é só uma tag e recebe número vira número.
+ *  - Linha de itens: a linha que contém tags {{item_...}} é repetida uma vez por
+ *    item. Fórmulas da linha devem apontar para a própria linha (ex.: =E20*G20).
+ *  - Intervalos que terminam na linha de itens (ex.: SOMA(H20:H20)) se expandem.
+ *  - Depois de preencher, as fórmulas são recalculadas e o valor vai em cache,
+ *    porque visualizadores que não recalculam (Arquivos do iPhone) mostram 0.
+ *
+ * Funciona no navegador (global PizZip) e no Node (require('pizzip')).
+ */
+(function (root) {
+  'use strict';
+  const PZ = () => (typeof PizZip !== 'undefined' ? PizZip : (typeof require === 'function' ? require('pizzip') : null));
+
+  // ---------------------------------------------------------------- utilidades
+  const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const unesc = (s) => String(s).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'")
+    .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(+d)).replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&amp;/g, '&');
+  // Caracteres de controle quebram o XML; tira tudo abaixo de 0x20 exceto tab/LF/CR.
+  const clean = (s) => String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]/g, '');
+  const colNum = (c) => { let n = 0; for (const ch of c.toUpperCase()) n = n * 26 + ch.charCodeAt(0) - 64; return n; };
+  const colStr = (n) => { let s = ''; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; };
+  const splitRef = (ref) => { const m = /^\$?([A-Z]{1,3})\$?(\d+)$/.exec(ref); return m ? { c: colNum(m[1]), r: +m[2] } : null; };
+  const getAttr = (attrs, name) => { const m = new RegExp('\\s' + name + '="([^"]*)"').exec(attrs); return m ? m[1] : null; };
+  const setAttr = (attrs, name, val) => {
+    const re = new RegExp('(\\s' + name + '=")[^"]*(")');
+    if (val == null) return attrs.replace(new RegExp('\\s' + name + '="[^"]*"'), '');
+    return re.test(attrs) ? attrs.replace(re, '$1' + val + '$2') : attrs + ' ' + name + '="' + val + '"';
+  };
+  const TAG_RE = /\{\{\s*([A-Za-z0-9_.]+)\s*\}\}/g;
+
+  // ------------------------------------------------------- referências em fórmulas
+  // Troca cada referência de célula fora de literais de texto. Não toca nomes de
+  // função (LOG10( ), nem referências de outras abas (a menos que sejam desta aba).
+  const REF_RE = /((?:'[^']+'|[A-Za-z0-9_.]+)!)?(\$?)([A-Z]{1,3})(\$?)(\d{1,7})(?![A-Za-z0-9_(])/g;
+  function mapRefs(formula, sheetName, fn) {
+    const parts = String(formula).split(/("(?:[^"]|"")*")/);
+    for (let i = 0; i < parts.length; i += 2) {
+      parts[i] = parts[i].replace(/(^|[^A-Za-z0-9_.])((?:(?:'[^']+'|[A-Za-z0-9_.]+)!)?\$?[A-Z]{1,3}\$?\d{1,7}(?::\$?[A-Z]{1,3}\$?\d{1,7})?)(?![A-Za-z0-9_(])/g, (all, pre, tok) => {
+        const sh = /^((?:'[^']+'|[A-Za-z0-9_.]+)!)/.exec(tok);
+        const prefix = sh ? sh[1] : '';
+        const own = !prefix || prefix.replace(/^'|'!$|!$/g, '').replace(/''/g, "'") === sheetName;
+        const body = tok.slice(prefix.length);
+        if (!own) return all;
+        const ends = body.split(':').map((r) => { const m = /^(\$?)([A-Z]{1,3})(\$?)(\d+)$/.exec(r); return { ac: m[1], c: m[2], ar: m[3], r: +m[4] }; });
+        const out = fn(ends);
+        if (out === null) return pre + prefix + '#REF!';
+        return pre + prefix + out.map((e) => e.ac + e.c + e.ar + e.r).join(':');
+      });
+    }
+    return parts.join('');
+  }
+
+  // ------------------------------------------------------------- leitura da aba
+  function parseSheet(xml) {
+    const i0 = xml.indexOf('<sheetData'), i1 = xml.indexOf('</sheetData>');
+    if (i0 < 0) return { head: xml, rows: [], tail: '', selfClosing: true };
+    const openEnd = xml.indexOf('>', i0);
+    const selfClosing = xml[openEnd - 1] === '/';
+    const head = xml.slice(0, i0);
+    const tail = selfClosing ? xml.slice(openEnd + 1) : xml.slice(i1 + '</sheetData>'.length);
+    const body = selfClosing ? '' : xml.slice(openEnd + 1, i1);
+    const rows = [];
+    const rowRe = /<row\b([^>]*?)(?:\/>|>([\s\S]*?)<\/row>)/g;
+    let m;
+    while ((m = rowRe.exec(body))) {
+      const attrs = m[1]; const inner = m[2] || '';
+      const cells = [];
+      const cRe = /<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g;
+      let k;
+      while ((k = cRe.exec(inner))) cells.push({ attrs: k[1], inner: k[2] == null ? null : k[2] });
+      rows.push({ r: +getAttr(attrs, 'r'), attrs, cells });
+    }
+    return { head, rows, tail, selfClosing: false };
+  }
+  function serializeSheet(s) {
+    const rows = s.rows.slice().sort((a, b) => a.r - b.r).map((row) => {
+      const colOf = (c) => { const p = splitRef(getAttr(c.attrs, 'r') || ''); return p ? p.c : 0; };
+      const cells = row.cells.slice().sort((a, b) => colOf(a) - colOf(b));
+      const inner = cells.map((c) => c.inner == null ? '<c' + c.attrs + '/>' : '<c' + c.attrs + '>' + c.inner + '</c>').join('');
+      const attrs = setAttr(row.attrs, 'r', String(row.r));
+      return inner ? '<row' + attrs + '>' + inner + '</row>' : '<row' + attrs + '/>';
+    }).join('');
+    return s.head + '<sheetData>' + rows + '</sheetData>' + s.tail;
+  }
+  function readSst(zip) {
+    const f = zip.file('xl/sharedStrings.xml');
+    if (!f) return [];
+    const xml = f.asText();
+    const out = [];
+    const siRe = /<si>([\s\S]*?)<\/si>/g;
+    let m;
+    while ((m = siRe.exec(xml))) {
+      const noPh = m[1].replace(/<rPh\b[\s\S]*?<\/rPh>/g, '');
+      let t = '';
+      const tRe = /<t(?:\s[^>]*)?>([\s\S]*?)<\/t>|<t(?:\s[^>]*)?\/>/g;
+      let k;
+      while ((k = tRe.exec(noPh))) t += k[1] ? unesc(k[1]) : '';
+      out.push(t);
+    }
+    return out;
+  }
+  function cellText(cell, sst) {
+    const t = getAttr(cell.attrs, 't');
+    const inner = cell.inner || '';
+    if (t === 's') { const v = /<v>([\s\S]*?)<\/v>/.exec(inner); return v ? (sst[+v[1]] ?? '') : ''; }
+    if (t === 'inlineStr') { let s = ''; const re = /<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g; let k; while ((k = re.exec(inner))) s += unesc(k[1]); return s; }
+    const v = /<v>([\s\S]*?)<\/v>/.exec(inner);
+    if (!v) return null;
+    if (t === 'str' || t === 'e') return unesc(v[1]);
+    if (t === 'b') return v[1] === '1';
+    const n = Number(v[1]);
+    return isNaN(n) ? unesc(v[1]) : n;
+  }
+  const cellFormula = (cell) => { const m = /<f\b[^>]*>([\s\S]*?)<\/f>/.exec(cell.inner || ''); return m ? unesc(m[1]) : null; };
+
+  // Workbook: abas em ordem, com caminho do XML de cada uma.
+  function sheetsOf(zip) {
+    const wb = zip.file('xl/workbook.xml').asText();
+    const rels = zip.file('xl/_rels/workbook.xml.rels').asText();
+    const relMap = {};
+    rels.replace(/<Relationship\b([^>]*)\/?>/g, (_, a) => { relMap[getAttr(a, 'Id')] = getAttr(a, 'Target'); return _; });
+    const out = [];
+    wb.replace(/<sheet\b([^>]*)\/?>/g, (_, a) => {
+      let tgt = relMap[getAttr(a, 'r:id')] || '';
+      tgt = tgt.replace(/^\//, '');
+      if (!tgt.startsWith('xl/')) tgt = 'xl/' + tgt;
+      out.push({ name: unesc(getAttr(a, 'name')), path: tgt, sheetId: getAttr(a, 'sheetId') });
+      return _;
+    });
+    return out;
+  }
+
+  // Estilos de data: numFmtId de data nativos e formatos próprios com d/m/a.
+  function dateStyles(zip) {
+    const f = zip.file('xl/styles.xml');
+    if (!f) return new Set();
+    const xml = f.asText();
+    const custom = {};
+    xml.replace(/<numFmt\b([^>]*)\/?>/g, (_, a) => { custom[getAttr(a, 'numFmtId')] = unesc(getAttr(a, 'formatCode') || ''); return _; });
+    const xfs = (/<cellXfs\b[^>]*>([\s\S]*?)<\/cellXfs>/.exec(xml) || [, ''])[1];
+    const set = new Set();
+    let i = 0;
+    xfs.replace(/<xf\b([^>]*?)(?:\/>|>[\s\S]*?<\/xf>)/g, (_, a) => {
+      const id = +getAttr(a, 'numFmtId');
+      const code = custom[id] || '';
+      const isDate = (id >= 14 && id <= 22) || (id >= 45 && id <= 47) || (/[dy]/i.test(code.replace(/"[^"]*"|\[[^\]]*\]/g, '')) && !/^[#0.,%\s]*$/.test(code));
+      if (isDate) set.add(i);
+      i++;
+      return _;
+    });
+    return set;
+  }
+  const serialToIso = (n) => { const ms = Math.round((n - 25569) * 86400000); const d = new Date(ms); return isNaN(d) ? null : d.toISOString().slice(0, 10); };
+  const isoToSerial = (iso) => { const t = Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)); return t / 86400000 + 25569; };
+
+  /** Lê todas as abas como matriz de valores (texto, número ou data ISO). Para importar cronograma e custos. */
+  function readWorkbook(buf, opts) {
+    opts = opts || {};
+    const zip = new (PZ())(buf);
+    const sst = readSst(zip);
+    const dates = dateStyles(zip);
+    return sheetsOf(zip).map((sh) => {
+      const f = zip.file(sh.path);
+      if (!f) return { name: sh.name, rows: [] };
+      const s = parseSheet(f.asText());
+      const grid = [];
+      for (const row of s.rows) {
+        if (opts.maxRows && grid.length >= opts.maxRows) break;
+        const line = [];
+        for (const c of row.cells) {
+          const ref = splitRef(getAttr(c.attrs, 'r') || '');
+          if (!ref) continue;
+          let v = cellText(c, sst);
+          const st = +(getAttr(c.attrs, 's') || 0);
+          if (typeof v === 'number' && dates.has(st) && v > 59 && v < 2958465) v = serialToIso(v);
+          if (v === '' || v == null) continue;
+          line[ref.c - 1] = v;
+        }
+        grid[row.r - 1] = line;
+      }
+      return { name: sh.name, rows: Array.from(grid, (l) => (l ? Array.from(l, (x) => (x === undefined ? null : x)) : [])) };
+    });
+  }
+
+  /** Lista as tags {{...}} do modelo, por aba, e diz qual linha é a de itens. */
+  function listTags(buf) {
+    const zip = new (PZ())(buf);
+    const sst = readSst(zip);
+    const out = [];
+    for (const sh of sheetsOf(zip)) {
+      const f = zip.file(sh.path); if (!f) continue;
+      const s = parseSheet(f.asText());
+      const tags = new Set(); let itemRow = null;
+      for (const row of s.rows) for (const c of row.cells) {
+        const t = cellText(c, sst);
+        if (typeof t !== 'string') continue;
+        let m; TAG_RE.lastIndex = 0;
+        while ((m = TAG_RE.exec(t))) { tags.add(m[1]); if (/^item_/.test(m[1]) && itemRow == null) itemRow = row.r; }
+      }
+      out.push({ sheet: sh.name, tags: [...tags], itemRow });
+    }
+    return out;
+  }
+
+  // ------------------------------------------------------------ deslocar linhas
+  // Aplica "linha antiga -> linha nova" em tudo que guarda número de linha na aba.
+  function shiftSheetExtras(zip, sh, s, mapRow, expand) {
+    const mapEnds = (ends, noExpand) => {
+      const nr = ends.map((e) => mapRow(e.r));
+      if (ends.length === 2) {
+        let a = nr[0], b = nr[1];
+        if (a === null && b === null) return null;
+        if (a === null) a = mapRow.nextAlive(ends[0].r);
+        if (b === null) b = mapRow.prevAlive(ends[1].r);
+        if (a == null || b == null || a > b) return null;
+        if (expand && !noExpand && ends[1].r === expand.row && ends[0].r <= expand.row) b = expand.to;
+        return [{ ...ends[0], r: a }, { ...ends[1], r: b }];
+      }
+      return nr[0] === null ? null : [{ ...ends[0], r: nr[0] }];
+    };
+    const mapRange = (ref, noExpand) => {
+      const ends = ref.split(':').map((r) => { const m = /^(\$?)([A-Z]{1,3})(\$?)(\d+)$/.exec(r); return m ? { ac: m[1], c: m[2], ar: m[3], r: +m[4] } : null; });
+      if (ends.some((e) => !e)) return ref;
+      const o = mapEnds(ends, noExpand);
+      return o ? o.map((e) => e.ac + e.c + e.ar + e.r).join(':') : null;
+    };
+    const mapSqref = (sq) => sq.split(/\s+/).map(mapRange).filter(Boolean).join(' ');
+    // fórmulas das células
+    for (const row of s.rows) for (const c of row.cells) {
+      if (!c.inner || c.inner.indexOf('<f') < 0) continue;
+      c.inner = c.inner.replace(/(<f\b[^>]*>)([\s\S]*?)(<\/f>)/, (_, a, f, b) => a + esc(mapRefs(unesc(f), sh.name, mapEnds)) + b)
+        .replace(/(<f\b[^>]*\sref=")([^"]+)(")/, (_, a, r, b) => a + (mapRange(r) || r) + b);
+    }
+    // mesclagens, formatação condicional, validação, hiperlinks, dimensão, quebras, seleção
+    let tail = s.tail;
+    tail = tail.replace(/<mergeCell ref="([^"]+)"\/>/g, (_, r) => { const n = mapRange(r, true); return n && n.includes(':') ? '<mergeCell ref="' + n + '"/>' : ''; });
+    const mc = (tail.match(/<mergeCell /g) || []).length;
+    tail = tail.replace(/<mergeCells count="\d+"/, '<mergeCells count="' + mc + '"').replace(/<mergeCells count="0"\s*\/?>(<\/mergeCells>)?/, '');
+    tail = tail.replace(/(<conditionalFormatting\b[^>]*sqref=")([^"]+)(")/g, (_, a, r, b) => a + (mapSqref(r) || 'A1') + b)
+      .replace(/(<dataValidation\b[^>]*sqref=")([^"]+)(")/g, (_, a, r, b) => a + (mapSqref(r) || 'A1') + b)
+      .replace(/(<hyperlink\b[^>]*ref=")([^"]+)(")/g, (_, a, r, b) => a + (mapRange(r, true) || 'A1') + b)
+      .replace(/(<formula>)([\s\S]*?)(<\/formula>)/g, (_, a, f, b) => a + esc(mapRefs(unesc(f), sh.name, mapEnds)) + b)
+      .replace(/(<brk\b[^>]*\sid=")(\d+)(")/g, (_, a, r, b) => a + (mapRow(+r) ?? r) + b);
+    s.tail = tail;
+    s.head = s.head.replace(/(<selection\b[^>]*)\sactiveCell="[^"]*"/g, '$1 activeCell="A1"').replace(/(<selection\b[^>]*)\ssqref="[^"]*"/g, '$1 sqref="A1"')
+      .replace(/(<pane\b[^>]*)\stopLeftCell="[^"]*"/g, '$1').replace(/(<sheetView\b[^>]*)\stopLeftCell="[^"]*"/g, '$1');
+    // desenhos (logo, imagens): âncoras 0-based
+    const relsPath = sh.path.replace(/worksheets\/([^/]+)$/, 'worksheets/_rels/$1.rels');
+    const relsF = zip.file(relsPath);
+    if (relsF) {
+      relsF.asText().replace(/<Relationship\b([^>]*)\/?>/g, (_, a) => {
+        if (!/\/drawing"?$/.test(getAttr(a, 'Type') || '') && !/drawing/.test(getAttr(a, 'Type') || '')) return _;
+        const tgt = (getAttr(a, 'Target') || '').replace(/^\.\.\//, 'xl/').replace(/^\/xl\//, 'xl/');
+        const df = zip.file(tgt);
+        if (df && /drawings\/drawing\d+\.xml$/.test(tgt)) {
+          const dx = df.asText().replace(/(<xdr:row>)(\d+)(<\/xdr:row>)/g, (m0, p, r, q) => { const n = mapRow(+r + 1); return p + ((n == null ? mapRow.prevAlive(+r + 1) : n) - 1) + q; });
+          zip.file(tgt, dx);
+        }
+        return _;
+      });
+    }
+    // área de impressão e títulos no workbook
+    const wbF = zip.file('xl/workbook.xml');
+    let wb = wbF.asText();
+    const idx = sheetsOf(zip).findIndex((x) => x.path === sh.path);
+    wb = wb.replace(/(<definedName\b([^>]*)>)([\s\S]*?)(<\/definedName>)/g, (all, open, attrs, body, close) => {
+      const lsid = getAttr(attrs, 'localSheetId');
+      if (lsid != null && +lsid !== idx) return all;
+      let b = unesc(body);
+      b = mapRefs(b, sh.name, mapEnds);
+      b = b.replace(/((?:'[^']+'|[A-Za-z0-9_.]+)!)\$(\d+):\$(\d+)/g, (m0, p, a, z) => {
+        const own = p.replace(/^'|'!$|!$/g, '') === sh.name;
+        if (!own) return m0;
+        const na = mapRow(+a) ?? mapRow.nextAlive(+a), nz = mapRow(+z) ?? mapRow.prevAlive(+z);
+        return p + '$' + na + ':$' + nz;
+      });
+      return open + esc(b) + close;
+    });
+    zip.file('xl/workbook.xml', wb);
+  }
+
+  function rowMapper(fn, alive) {
+    const m = (r) => fn(r);
+    m.nextAlive = (r) => { for (let k = r; k < r + 100000; k++) { const v = fn(k); if (v != null) return v; } return null; };
+    m.prevAlive = (r) => { for (let k = r; k > 0; k--) { const v = fn(k); if (v != null) return v; } return null; };
+    return m;
+  }
+
+  /** Apaga as linhas [a..b] da aba e puxa o resto para cima. (Usado para preparar modelos.) */
+  function deleteRows(zip, sheetName, a, b) {
+    const sh = sheetsOf(zip).find((x) => x.name === sheetName);
+    const s = parseSheet(zip.file(sh.path).asText());
+    const n = b - a + 1;
+    const mapRow = rowMapper((r) => (r < a ? r : (r > b ? r - n : null)));
+    s.rows = s.rows.filter((row) => row.r < a || row.r > b);
+    shiftSheetExtras(zip, sh, s, mapRow, null);
+    for (const row of s.rows) { const nr = mapRow(row.r); row.r = nr; for (const c of row.cells) { const p = splitRef(getAttr(c.attrs, 'r')); c.attrs = setAttr(c.attrs, 'r', colStr(p.c) + mapRow(p.r)); } }
+    fixDimension(s);
+    zip.file(sh.path, serializeSheet(s));
+  }
+
+  function fixDimension(s) {
+    let maxR = 1, maxC = 1;
+    for (const row of s.rows) { maxR = Math.max(maxR, row.r); for (const c of row.cells) { const p = splitRef(getAttr(c.attrs, 'r')); if (p) maxC = Math.max(maxC, p.c); } }
+    s.head = s.head.replace(/<dimension ref="[^"]*"\/>/, '<dimension ref="A1:' + colStr(maxC) + maxR + '"/>');
+  }
+
+  // Fórmulas compartilhadas (Excel grava assim ao arrastar): vira fórmula explícita
+  // em cada célula, senão a cópia da linha de itens quebra.
+  function unshare(s, sheetName) {
+    const masters = {};
+    for (const row of s.rows) for (const c of row.cells) {
+      const m = /<f\b([^>]*)>([\s\S]*?)<\/f>/.exec(c.inner || '');
+      if (m && getAttr(m[1], 't') === 'shared' && getAttr(m[1], 'ref')) masters[getAttr(m[1], 'si')] = { f: unesc(m[2]), at: splitRef(getAttr(c.attrs, 'r')) };
+    }
+    for (const row of s.rows) for (const c of row.cells) {
+      if (!c.inner || c.inner.indexOf('<f') < 0) continue;
+      const m = /<f\b([^>]*?)(?:\/>|>([\s\S]*?)<\/f>)/.exec(c.inner);
+      if (!m || getAttr(m[1], 't') !== 'shared') continue;
+      const ms = masters[getAttr(m[1], 'si')];
+      if (!ms) continue;
+      const here = splitRef(getAttr(c.attrs, 'r'));
+      const dr = here.r - ms.at.r, dc = here.c - ms.at.c;
+      const f = mapRefs(ms.f, sheetName, (ends) => ends.map((e) => ({ ...e, r: e.ar ? e.r : e.r + dr, c: e.ac ? e.c : colStr(colNum(e.c) + dc) })));
+      c.inner = c.inner.replace(m[0], '<f>' + esc(f) + '</f>');
+    }
+  }
+
+  // ------------------------------------------------------------ avaliador mínimo
+  // Cobre o que modelos de mapa/OC usam: + - * / ^ & comparações, SOMA/SUBTOTAL,
+  // ARRED, MÍN/MÁX, SE, HOJE... Função desconhecida = sem cache (o Excel recalcula).
+  function makeEvaluator(sheetName, getCell) {
+    const memo = new Map(), busy = new Set();
+    const ERR = { err: true };
+    function tokenize(f) {
+      const toks = []; let i = 0;
+      while (i < f.length) {
+        const ch = f[i];
+        if (/\s/.test(ch)) { i++; continue; }
+        if (ch === '"') { let j = i + 1, s = ''; while (j < f.length) { if (f[j] === '"') { if (f[j + 1] === '"') { s += '"'; j += 2; continue; } break; } s += f[j++]; } toks.push({ t: 'str', v: s }); i = j + 1; continue; }
+        const ref = /^((?:'[^']+'|[A-Za-z0-9_.]+)!)?\$?([A-Z]{1,3})\$?(\d+)(?::\$?([A-Z]{1,3})\$?(\d+))?(?![A-Za-z0-9_(])/.exec(f.slice(i));
+        if (ref && !/^[0-9]/.test(f.slice(i))) {
+          const own = !ref[1] || ref[1].replace(/^'|'!$|!$/g, '') === sheetName;
+          toks.push({ t: 'ref', own, a: { c: colNum(ref[2]), r: +ref[3] }, b: ref[4] ? { c: colNum(ref[4]), r: +ref[5] } : null });
+          i += ref[0].length; continue;
+        }
+        const num = /^(\d+\.?\d*(?:[eE][+-]?\d+)?|\.\d+)/.exec(f.slice(i));
+        if (num) { toks.push({ t: 'num', v: +num[1] }); i += num[0].length; continue; }
+        const fn = /^(_xlfn\.)?([A-Za-z][A-Za-z0-9_.]*)\s*\(/.exec(f.slice(i));
+        if (fn) { toks.push({ t: 'fn', v: fn[2].toUpperCase() }); i += fn[0].length; continue; }
+        const bool = /^(TRUE|FALSE)(?![A-Za-z0-9_(])/i.exec(f.slice(i));
+        if (bool) { toks.push({ t: 'bool', v: bool[1].toUpperCase() === 'TRUE' }); i += bool[0].length; continue; }
+        const op = /^(<>|<=|>=|[-+*/^&=<>(),;%:])/.exec(f.slice(i));
+        if (op) { toks.push({ t: 'op', v: op[1] === ';' ? ',' : op[1] }); i += op[0].length; continue; }
+        throw new Error('token');
+      }
+      return toks;
+    }
+    function evalFormula(f) {
+      const toks = tokenize(f); let p = 0;
+      const peek = () => toks[p]; const take = () => toks[p++];
+      const num = (v) => { if (v && v.err) throw ERR; if (Array.isArray(v)) return num(v[0]); if (v === '' || v == null) return 0; if (typeof v === 'boolean') return v ? 1 : 0; const n = Number(v); if (isNaN(n)) throw ERR; return n; };
+      const str = (v) => { if (v && v.err) throw ERR; if (Array.isArray(v)) return str(v[0]); if (v == null) return ''; if (typeof v === 'boolean') return v ? 'TRUE' : 'FALSE'; return String(v); };
+      const flat = (args) => args.flatMap((a) => (Array.isArray(a) ? a : [a]));
+      function primary() {
+        const t = take(); if (!t) throw ERR;
+        if (t.t === 'num') return t.v;
+        if (t.t === 'str') return t.v;
+        if (t.t === 'bool') return t.v;
+        if (t.t === 'ref') {
+          if (!t.own) throw ERR;
+          if (!t.b) return value(t.a.c, t.a.r);
+          const arr = [];
+          for (let r = Math.min(t.a.r, t.b.r); r <= Math.max(t.a.r, t.b.r); r++) for (let c = Math.min(t.a.c, t.b.c); c <= Math.max(t.a.c, t.b.c); c++) arr.push(value(c, r));
+          return arr;
+        }
+        if (t.t === 'op' && t.v === '(') { const v = expr(); if (take()?.v !== ')') throw ERR; return v; }
+        if (t.t === 'op' && t.v === '-') return -num(unary());
+        if (t.t === 'op' && t.v === '+') return num(unary());
+        if (t.t === 'fn') {
+          const args = [];
+          if (peek()?.v !== ')') { args.push(expr()); while (peek()?.v === ',') { take(); args.push(expr()); } }
+          if (take()?.v !== ')') throw ERR;
+          return call(t.v, args);
+        }
+        throw ERR;
+      }
+      function unary() { const v = primary(); if (peek()?.v === '%') { take(); return num(v) / 100; } return v; }
+      function pow() { let v = unary(); while (peek()?.v === '^') { take(); v = Math.pow(num(v), num(unary())); } return v; }
+      function mul() { let v = pow(); while (peek()?.v === '*' || peek()?.v === '/') { const o = take().v; const r = num(pow()); if (o === '/' && r === 0) throw ERR; v = o === '*' ? num(v) * r : num(v) / r; } return v; }
+      function add() { let v = mul(); while (peek()?.v === '+' || peek()?.v === '-') { const o = take().v; const r = num(mul()); v = o === '+' ? num(v) + r : num(v) - r; } return v; }
+      function cat() { let v = add(); while (peek()?.v === '&') { take(); v = str(v) + str(add()); } return v; }
+      function cmp() {
+        let v = cat();
+        while (['=', '<>', '<', '>', '<=', '>='].includes(peek()?.v)) {
+          const o = take().v; const r = cat();
+          const a = typeof v === 'string' || typeof r === 'string' ? [str(v), str(r)] : [num(v), num(r)];
+          v = { '=': a[0] === a[1], '<>': a[0] !== a[1], '<': a[0] < a[1], '>': a[0] > a[1], '<=': a[0] <= a[1], '>=': a[0] >= a[1] }[o];
+        }
+        return v;
+      }
+      function expr() { return cmp(); }
+      function call(name, args) {
+        const nums = () => flat(args).filter((x) => typeof x === 'number');
+        switch (name) {
+          case 'SUM': return flat(args).reduce((s, x) => s + (typeof x === 'number' ? x : (typeof x === 'string' || x == null ? 0 : num(x))), 0);
+          case 'SUBTOTAL': { const k = num(args[0]) % 100; const xs = flat(args.slice(1)).filter((x) => typeof x === 'number'); if (k === 9) return xs.reduce((a, b) => a + b, 0); if (k === 1) return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0; if (k === 4) return xs.length ? Math.max(...xs) : 0; if (k === 5) return xs.length ? Math.min(...xs) : 0; if (k === 2) return xs.length; throw ERR; }
+          case 'AVERAGE': { const xs = nums(); if (!xs.length) throw ERR; return xs.reduce((a, b) => a + b, 0) / xs.length; }
+          case 'MIN': { const xs = nums(); return xs.length ? Math.min(...xs) : 0; }
+          case 'MAX': { const xs = nums(); return xs.length ? Math.max(...xs) : 0; }
+          case 'COUNT': return nums().length;
+          case 'COUNTA': return flat(args).filter((x) => x !== '' && x != null).length;
+          case 'ABS': return Math.abs(num(args[0]));
+          case 'INT': return Math.floor(num(args[0]));
+          case 'ROUND': case 'ROUNDUP': case 'ROUNDDOWN': {
+            const d = args.length > 1 ? num(args[1]) : 0, f = Math.pow(10, d), x = num(args[0]) * f;
+            const r = name === 'ROUND' ? Math.sign(x) * Math.round(Math.abs(x) + 1e-9) : name === 'ROUNDUP' ? Math.sign(x) * Math.ceil(Math.abs(x) - 1e-9) : Math.sign(x) * Math.floor(Math.abs(x) + 1e-9);
+            return r / f;
+          }
+          case 'IF': { const c = args[0]; const ok = typeof c === 'boolean' ? c : num(c) !== 0; return ok ? (args[1] ?? true) : (args.length > 2 ? args[2] : false); }
+          case 'IFERROR': return args[0] && args[0].err ? args[1] : args[0];
+          case 'AND': return flat(args).every((x) => (typeof x === 'boolean' ? x : num(x) !== 0));
+          case 'OR': return flat(args).some((x) => (typeof x === 'boolean' ? x : num(x) !== 0));
+          case 'TODAY': { const d = new Date(); return isoToSerial(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')); }
+          case 'CONCATENATE': case 'CONCAT': return flat(args).map(str).join('');
+          case 'UPPER': return str(args[0]).toUpperCase();
+          case 'LOWER': return str(args[0]).toLowerCase();
+          case 'TRIM': return str(args[0]).trim().replace(/\s+/g, ' ');
+          case 'SUMPRODUCT': { const a = args.map((x) => (Array.isArray(x) ? x : [x])); let s = 0; for (let i = 0; i < a[0].length; i++) s += a.reduce((m, arr) => m * num(arr[i]), 1); return s; }
+          default: throw ERR;
+        }
+      }
+      const v = expr();
+      if (p !== toks.length) throw ERR;
+      return v;
+    }
+    function value(c, r) {
+      const key = c + ':' + r;
+      if (memo.has(key)) { const v = memo.get(key); if (v && v.err) throw ERR; return v; }
+      const cell = getCell(c, r);
+      if (!cell) return null;
+      if (cell.formula == null) return cell.value;
+      if (busy.has(key)) throw ERR;
+      busy.add(key);
+      let v;
+      try { v = evalFormula(cell.formula); if (Array.isArray(v)) v = v[0]; } catch (e) { v = ERR; }
+      busy.delete(key);
+      memo.set(key, v);
+      if (v && v.err) throw ERR;
+      return v;
+    }
+    return (c, r) => { try { return { ok: true, v: value(c, r) }; } catch (e) { return { ok: false }; } };
+  }
+
+  function recalc(s, sheetName, sst) {
+    const map = new Map();
+    for (const row of s.rows) for (const c of row.cells) {
+      const p = splitRef(getAttr(c.attrs, 'r')); if (!p) continue;
+      const f = cellFormula(c);
+      map.set(p.c + ':' + p.r, { cell: c, formula: f, value: f == null ? cellText(c, sst) : null });
+    }
+    const ev = makeEvaluator(sheetName, (c, r) => map.get(c + ':' + r));
+    let ok = 0, fail = 0;
+    for (const [key, o] of map) {
+      if (o.formula == null) continue;
+      const [c, r] = key.split(':').map(Number);
+      const res = ev(c, r);
+      const fTag = /<f\b[^>]*?(?:\/>|>[\s\S]*?<\/f>)/.exec(o.cell.inner)[0];
+      if (!res.ok || res.v == null) { o.cell.inner = fTag; o.cell.attrs = setAttr(o.cell.attrs, 't', null); fail++; continue; }
+      if (typeof res.v === 'number') { o.cell.inner = fTag + '<v>' + (Math.round(res.v * 1e10) / 1e10) + '</v>'; o.cell.attrs = setAttr(o.cell.attrs, 't', null); }
+      else if (typeof res.v === 'boolean') { o.cell.inner = fTag + '<v>' + (res.v ? 1 : 0) + '</v>'; o.cell.attrs = setAttr(o.cell.attrs, 't', 'b'); }
+      else { o.cell.inner = fTag + '<v>' + esc(clean(res.v)) + '</v>'; o.cell.attrs = setAttr(o.cell.attrs, 't', 'str'); }
+      ok++;
+    }
+    return { ok, fail };
+  }
+
+  // ----------------------------------------------------------------- preencher
+  function setCellValue(c, v) {
+    if (v == null || v === '') { c.inner = null; c.attrs = setAttr(c.attrs, 't', null); return; }
+    if (typeof v === 'number' && isFinite(v)) { c.inner = '<v>' + v + '</v>'; c.attrs = setAttr(c.attrs, 't', null); return; }
+    c.inner = '<is><t xml:space="preserve">' + esc(clean(v)) + '</t></is>';
+    c.attrs = setAttr(c.attrs, 't', 'inlineStr');
+  }
+  function fillText(text, data) {
+    const whole = /^\s*\{\{\s*([A-Za-z0-9_.]+)\s*\}\}\s*$/.exec(text);
+    if (whole) { const v = lookup(data, whole[1]); return v === undefined ? text : v; }
+    return text.replace(TAG_RE, (all, k) => { const v = lookup(data, k); return v === undefined ? all : (v == null ? '' : (typeof v === 'number' ? fmtNum(v) : String(v))); });
+  }
+  const fmtNum = (v) => v.toLocaleString('pt-BR', { minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 });
+  function lookup(data, key) {
+    if (Object.prototype.hasOwnProperty.call(data, key)) return data[key];
+    const parts = key.split('.'); let o = data;
+    for (const p of parts) { if (o == null || !Object.prototype.hasOwnProperty.call(o, p)) return undefined; o = o[p]; }
+    return o;
+  }
+
+  /**
+   * Preenche o modelo. data = {chave: valor, ..., itens: [{descricao, quantidade, ...}]}
+   * Nas tags de item use {{item_<campo>}}. Retorna {bytes, report}.
+   * opts.sheetName renomeia a primeira aba (ex.: "OC021").
+   */
+  function fillTemplate(buf, data, opts) {
+    opts = opts || {};
+    const zip = new (PZ())(buf);
+    const sst = readSst(zip);
+    const report = { sheets: [], missing: new Set(), formulas: { ok: 0, fail: 0 } };
+    const itens = Array.isArray(data.itens) ? data.itens : [];
+    for (const sh of sheetsOf(zip)) {
+      const f = zip.file(sh.path); if (!f) continue;
+      let s = parseSheet(f.asText());
+      unshare(s, sh.name);
+      // linha de itens
+      let itemRow = null;
+      for (const row of s.rows) { for (const c of row.cells) { const t = cellText(c, sst); if (typeof t === 'string' && /\{\{\s*item_/.test(t)) { itemRow = row.r; break; } } if (itemRow) break; }
+      if (itemRow) {
+        const n = Math.max(1, itens.length);
+        const extra = n - 1;
+        if (extra > 0) {
+          const mapRow = rowMapper((r) => (r <= itemRow ? r : r + extra));
+          shiftSheetExtras(zip, sh, s, mapRow, { row: itemRow, to: itemRow + extra });
+          // mesclagens dentro da linha de itens: replicar
+          const merges = [];
+          s.tail.replace(/<mergeCell ref="([^"]+)"\/>/g, (_, r) => { const [a, b] = r.split(':').map(splitRef); if (a && b && a.r === itemRow && b.r === itemRow) merges.push([a, b]); return _; });
+          let add = '';
+          for (let k = 1; k <= extra; k++) for (const [a, b] of merges) add += '<mergeCell ref="' + colStr(a.c) + (itemRow + k) + ':' + colStr(b.c) + (itemRow + k) + '"/>';
+          if (add) {
+            s.tail = s.tail.replace(/<\/mergeCells>/, add + '</mergeCells>');
+            const mc = (s.tail.match(/<mergeCell /g) || []).length;
+            s.tail = s.tail.replace(/<mergeCells count="\d+"/, '<mergeCells count="' + mc + '"');
+          }
+          for (const row of s.rows) if (row.r > itemRow) { const nr = mapRow(row.r); row.r = nr; for (const c of row.cells) { const p = splitRef(getAttr(c.attrs, 'r')); c.attrs = setAttr(c.attrs, 'r', colStr(p.c) + nr); } }
+          const base = s.rows.find((r) => r.r === itemRow);
+          for (let k = 1; k <= extra; k++) {
+            const rr = itemRow + k;
+            const cells = base.cells.map((c) => {
+              const p = splitRef(getAttr(c.attrs, 'r'));
+              let inner = c.inner;
+              if (inner && inner.indexOf('<f') >= 0) inner = inner.replace(/(<f\b[^>]*>)([\s\S]*?)(<\/f>)/, (_, a, fx, b) => a + esc(mapRefs(unesc(fx), sh.name, (ends) => ends.map((e) => (e.r === itemRow && !e.ar ? { ...e, r: rr } : e)))) + b);
+              return { attrs: setAttr(c.attrs, 'r', colStr(p.c) + rr), inner };
+            });
+            s.rows.push({ r: rr, attrs: base.attrs, cells });
+          }
+        }
+        // preencher cada linha de item
+        for (let k = 0; k < n; k++) {
+          const row = s.rows.find((r) => r.r === itemRow + k);
+          const it = itens[k] || {};
+          const ctx = { n: k + 1 };
+          for (const [key, v] of Object.entries(it)) ctx['item_' + key] = v;
+          ctx.item_n = it.n ?? k + 1;
+          for (const c of row.cells) {
+            const t = cellText(c, sst);
+            if (typeof t !== 'string' || t.indexOf('{{') < 0) continue;
+            const v = fillText(t, Object.assign({}, data, ctx));
+            if (typeof v === 'string' && /\{\{/.test(v)) { v.replace(TAG_RE, (a, kk) => { report.missing.add(kk); return a; }); setCellValue(c, v.replace(TAG_RE, '')); }
+            else setCellValue(c, itens.length ? v : (typeof v === 'number' ? null : v));
+          }
+        }
+      }
+      // tags escalares
+      for (const row of s.rows) {
+        if (itemRow && row.r >= itemRow && row.r < itemRow + Math.max(1, itens.length)) continue;
+        for (const c of row.cells) {
+          const t = cellText(c, sst);
+          if (typeof t !== 'string' || t.indexOf('{{') < 0) continue;
+          const v = fillText(t, data);
+          if (typeof v === 'string' && /\{\{/.test(v)) { v.replace(TAG_RE, (a, kk) => { report.missing.add(kk); return a; }); setCellValue(c, v.replace(TAG_RE, '')); }
+          else setCellValue(c, v);
+        }
+      }
+      fixDimension(s);
+      const rc = recalc(s, sh.name, sst);
+      report.formulas.ok += rc.ok; report.formulas.fail += rc.fail;
+      zip.file(sh.path, serializeSheet(s));
+      report.sheets.push({ sheet: sh.name, itemRow, itens: itens.length });
+    }
+    // calcChain velho aponta para células que mudaram: remove e pede recálculo ao abrir
+    if (zip.file('xl/calcChain.xml')) {
+      zip.remove('xl/calcChain.xml');
+      zip.file('[Content_Types].xml', zip.file('[Content_Types].xml').asText().replace(/<Override[^>]*calcChain[^>]*\/>/, ''));
+      zip.file('xl/_rels/workbook.xml.rels', zip.file('xl/_rels/workbook.xml.rels').asText().replace(/<Relationship[^>]*calcChain[^>]*\/>/, ''));
+    }
+    let wb = zip.file('xl/workbook.xml').asText();
+    wb = /<calcPr\b/.test(wb) ? wb.replace(/<calcPr\b([^>]*?)\/>/, (m, a) => '<calcPr' + setAttr(a, 'fullCalcOnLoad', '1') + '/>') : wb.replace('</workbook>', '<calcPr fullCalcOnLoad="1"/></workbook>');
+    if (opts.sheetName) {
+      const first = sheetsOf(zip)[0];
+      const nm = esc(String(opts.sheetName).replace(/[\\/?*[\]:]/g, '').slice(0, 31));
+      wb = wb.replace(/(<sheet\b[^>]*\sname=")([^"]*)(")/, '$1' + nm + '$3');
+      wb = wb.replace(new RegExp("('?)" + first.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + "\\1!", 'g'), (m) => (/[^A-Za-z0-9_]/.test(opts.sheetName) ? "'" + nm + "'!" : nm + '!'));
+    }
+    zip.file('xl/workbook.xml', wb);
+    report.missing = [...report.missing];
+    return { bytes: zip.generate({ type: 'uint8array', compression: 'DEFLATE' }), report };
+  }
+
+  /** Planilha simples (para modelos de importação e exportações). sheets: [{name, rows:[[v...]], widths:[...]}] */
+  function makeSimpleXlsx(sheets) {
+    const zip = new (PZ())();
+    const ct = ['<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'];
+    sheets.forEach((_, i) => ct.push('<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'));
+    ct.push('</Types>');
+    zip.file('[Content_Types].xml', ct.join(''));
+    zip.file('_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>');
+    zip.file('xl/workbook.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>' + sheets.map((s, i) => '<sheet name="' + esc(s.name) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>').join('') + '</sheets></workbook>');
+    zip.file('xl/_rels/workbook.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + sheets.map((s, i) => '<Relationship Id="rId' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>').join('') + '<Relationship Id="rId' + (sheets.length + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>');
+    // estilos: 0 normal, 1 cabeçalho (negrito, fundo), 2 data dd/mm/aaaa, 3 moeda, 4 texto com quebra
+    zip.file('xl/styles.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/><numFmt numFmtId="165" formatCode="&quot;R$&quot; #,##0.00"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE9D439"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border/><border><left style="thin"><color rgb="FFBFBFBF"/></left><right style="thin"><color rgb="FFBFBFBF"/></right><top style="thin"><color rgb="FFBFBFBF"/></top><bottom style="thin"><color rgb="FFBFBFBF"/></bottom></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="1" applyBorder="1"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="1" applyNumberFormat="1" applyBorder="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="1" applyNumberFormat="1" applyBorder="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="1" applyBorder="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf></cellXfs></styleSheet>');
+    sheets.forEach((sh, i) => {
+      const cols = (sh.widths || []).map((w, k) => '<col min="' + (k + 1) + '" max="' + (k + 1) + '" width="' + w + '" customWidth="1"/>').join('');
+      const rows = sh.rows.map((r, ri) => '<row r="' + (ri + 1) + '">' + r.map((v, ci) => {
+        const ref = colStr(ci + 1) + (ri + 1);
+        const st = ri === 0 && sh.header !== false ? 1 : (sh.styles && sh.styles[ci]) || 0;
+        if (v == null || v === '') return '<c r="' + ref + '" s="' + st + '"/>';
+        if (typeof v === 'number') return '<c r="' + ref + '" s="' + st + '"><v>' + v + '</v></c>';
+        if (/^\d{4}-\d{2}-\d{2}$/.test(v) && st === 2) return '<c r="' + ref + '" s="2"><v>' + isoToSerial(v) + '</v></c>';
+        return '<c r="' + ref + '" s="' + st + '" t="inlineStr"><is><t xml:space="preserve">' + esc(clean(v)) + '</t></is></c>';
+      }).join('') + '</row>').join('');
+      zip.file('xl/worksheets/sheet' + (i + 1) + '.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>' + (cols ? '<cols>' + cols + '</cols>' : '') + '<sheetData>' + rows + '</sheetData></worksheet>');
+    });
+    return zip.generate({ type: 'uint8array', compression: 'DEFLATE' });
+  }
+
+  /** Marca células: troca textos exatos (ex.: "[FORNECEDOR 1]") por tags. Usado para preparar modelos. */
+  function retag(zip, sheetName, map) {
+    const sst = readSst(zip);
+    const sh = sheetsOf(zip).find((x) => x.name === sheetName);
+    const s = parseSheet(zip.file(sh.path).asText());
+    for (const row of s.rows) for (const c of row.cells) {
+      const ref = getAttr(c.attrs, 'r');
+      if (Object.prototype.hasOwnProperty.call(map, ref)) { const v = map[ref]; if (v && typeof v === 'object' && v.formula) { c.inner = '<f>' + esc(v.formula) + '</f>'; c.attrs = setAttr(c.attrs, 't', null); } else setCellValue(c, v); }
+    }
+    // células que não existiam
+    for (const [ref, v] of Object.entries(map)) {
+      const p = splitRef(ref);
+      let row = s.rows.find((r) => r.r === p.r);
+      if (!row) { row = { r: p.r, attrs: ' r="' + p.r + '"', cells: [] }; s.rows.push(row); }
+      if (!row.cells.some((c) => getAttr(c.attrs, 'r') === ref)) { const c = { attrs: ' r="' + ref + '"', inner: null }; if (v && typeof v === 'object' && v.formula) c.inner = '<f>' + esc(v.formula) + '</f>'; else setCellValue(c, v); row.cells.push(c); }
+    }
+    zip.file(sh.path, serializeSheet(s));
+  }
+
+  const api = { readWorkbook, listTags, fillTemplate, makeSimpleXlsx, deleteRows, retag, sheetsOf, mapRefs, serialToIso, isoToSerial, _parseSheet: parseSheet, _readSst: readSst, _cellText: cellText };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.XlsxEngine = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* kit.js — utilidades de interface e de plataforma compartilhadas pelos apps. */
+(function (root) {
+  'use strict';
+  const K = {};
+
+  // ------------------------------------------------------------------ DOM
+  // Dados nunca viram HTML: tudo entra como texto.
+  K.h = function h(tag, attrs, ...kids) {
+    const el = document.createElement(tag);
+    if (attrs) for (const [k, v] of Object.entries(attrs)) {
+      if (v == null || v === false) continue;
+      if (k === 'class') el.className = v;
+      else if (k === 'style' && typeof v === 'object') Object.assign(el.style, v);
+      else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2), v);
+      else if (k === 'dataset') Object.assign(el.dataset, v);
+      else if (k === 'value') el.value = v;
+      else if (k === 'checked') el.checked = !!v;
+      else if (k === 'disabled') el.disabled = !!v;
+      else el.setAttribute(k, v === true ? '' : v);
+    }
+    for (const c of kids.flat(Infinity)) { if (c == null || c === false) continue; el.append(c instanceof Node ? c : document.createTextNode(String(c))); }
+    return el;
+  };
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  const ICONS = {
+    painel: 'M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z',
+    cronograma: 'M4 6h16M4 12h10M4 18h7',
+    lancar: 'M12 5v14M5 12h14',
+    diario: 'M6 3h9l5 5v13H6zM14 3v6h6M9 13h7M9 17h5',
+    config: 'M12 15a3 3 0 100-6 3 3 0 000 6zM19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z',
+    share: 'M4 12v7a2 2 0 002 2h12a2 2 0 002-2v-7M16 6l-4-4-4 4M12 2v13',
+    quadro: 'M4 4h5v16H4zM10 4h5v10h-5zM16 4h4v13h-4z',
+    lista: 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',
+    modelo: 'M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9zM14 3v6h6M8 13h8M8 17h8',
+    empresa: 'M3 21h18M5 21V7l7-4 7 4v14M9 9h1M14 9h1M9 13h1M14 13h1M9 17h1M14 17h1',
+    obra: 'M2 20h20M5 20V9l7-5 7 5v11M10 20v-6h4v6',
+    upload: 'M12 16V4M7 9l5-5 5 5M4 16v3a2 2 0 002 2h12a2 2 0 002-2v-3',
+    download: 'M12 4v12M7 11l5 5 5-5M4 20h16',
+    menu: 'M3 6h18M3 12h18M3 18h18',
+    x: 'M6 6l12 12M18 6L6 18',
+    check: 'M5 12l5 5L20 7',
+    alert: 'M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z',
+    info: 'M12 16v-4M12 8h.01M12 22a10 10 0 100-20 10 10 0 000 20z',
+    file: 'M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9zM14 3v6h6',
+    spark: 'M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z',
+    eye: 'M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8zM12 15a3 3 0 100-6 3 3 0 000 6z',
+    trash: 'M3 6h18M8 6V4h8v2M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6',
+    plus: 'M12 5v14M5 12h14',
+    back: 'M15 18l-6-6 6-6',
+    refresh: 'M21 12a9 9 0 11-3-6.7L21 8M21 3v5h-5',
+    calendar: 'M3 9h18M7 3v4M17 3v4M5 5h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2z',
+  };
+  K.icon = function icon(name, cls) {
+    const s = document.createElementNS(SVGNS, 'svg');
+    s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('fill', 'none'); s.setAttribute('stroke', 'currentColor');
+    s.setAttribute('stroke-width', '1.8'); s.setAttribute('stroke-linecap', 'round'); s.setAttribute('stroke-linejoin', 'round'); s.setAttribute('aria-hidden', 'true');
+    if (cls) s.setAttribute('class', cls);
+    const p = document.createElementNS(SVGNS, 'path'); p.setAttribute('d', ICONS[name] || ICONS.info); s.append(p);
+    return s;
+  };
+  // Ícone de status estilo Linear: círculo vazio, meio, cheio, check, x.
+  K.statusIcon = function (kind, color) {
+    const s = document.createElementNS(SVGNS, 'svg'); s.setAttribute('viewBox', '0 0 14 14'); s.setAttribute('class', 'status-ico'); s.setAttribute('aria-hidden', 'true');
+    const c = document.createElementNS(SVGNS, 'circle'); c.setAttribute('cx', 7); c.setAttribute('cy', 7); c.setAttribute('r', 5.5); c.setAttribute('fill', 'none'); c.setAttribute('stroke', color); c.setAttribute('stroke-width', 1.6);
+    if (kind === 'dash') c.setAttribute('stroke-dasharray', '2.2 2');
+    s.append(c);
+    if (kind === 'half' || kind === 'three') {
+      const p = document.createElementNS(SVGNS, 'path');
+      p.setAttribute('d', kind === 'half' ? 'M7 3.2A3.8 3.8 0 017 10.8z' : 'M7 3.2A3.8 3.8 0 117 10.8 3.8 3.8 0 013.2 7H7z'); p.setAttribute('fill', color); s.append(p);
+    }
+    if (kind === 'done' || kind === 'no') {
+      c.setAttribute('fill', color);
+      const p = document.createElementNS(SVGNS, 'path'); p.setAttribute('d', kind === 'done' ? 'M4.6 7.2l1.7 1.7 3.2-3.4' : 'M5 5l4 4M9 5l-4 4'); p.setAttribute('stroke', 'var(--surface)'); p.setAttribute('stroke-width', 1.6); p.setAttribute('fill', 'none'); p.setAttribute('stroke-linecap', 'round'); s.append(p);
+    }
+    return s;
+  };
+
+  // ------------------------------------------------------------- formatos
+  K.today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  K.br = (s) => (typeof s === 'string' && s.length >= 10 ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4) : '—');
+  K.dm = (s) => (typeof s === 'string' && s.length >= 10 ? s.slice(8, 10) + '/' + s.slice(5, 7) : '—');
+  K.num = (v, d = 1) => (v == null || isNaN(v) ? '—' : Number(v).toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d }));
+  K.pct = (v, d = 1) => (v == null || isNaN(v) ? '—' : K.num(v, d) + '%');
+  K.pp = (v) => (v == null || isNaN(v) ? '—' : (v > 0.04 ? '+' : v < -0.04 ? '−' : '') + K.num(Math.abs(v)) + ' p.p.');
+  K.brl = (v) => (v == null || isNaN(v) ? '—' : Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }));
+  K.quando = (isoTs) => { if (!isoTs) return ''; const d = new Date(isoTs); return isNaN(d) ? '' : d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); };
+  K.parseNum = (s) => { if (typeof s === 'number') return s; if (s == null) return NaN; const t = String(s).replace(/R\$\s?/i, '').trim(); if (/^-?[\d.]+,\d+$/.test(t)) return Number(t.replace(/\./g, '').replace(',', '.')); if (/^-?\d{1,3}(\.\d{3})+$/.test(t)) return Number(t.replace(/\./g, '')); return Number(t.replace(',', '.')); };
+  K.slug = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'x';
+  K.sitKind = (s) => (/Atrasad/.test(s) ? 'bad' : /Atenção|Abaixo/.test(s) ? 'warn' : /Em dia|No prazo|Concluíd|Adiantad/.test(s) ? 'ok' : '');
+  K.pill = (txt, kind) => K.h('span', { class: 'pill ' + (kind == null ? K.sitKind(txt) : kind) }, txt);
+
+  // ------------------------------------------------------------- avisos
+  let toastWrap;
+  K.toast = (msg, kind) => {
+    if (!toastWrap) { toastWrap = K.h('div', { class: 'toast-wrap', role: 'status', 'aria-live': 'polite' }); document.body.append(toastWrap); }
+    const t = K.h('div', { class: 'toast ' + (kind || '') }, msg); toastWrap.append(t);
+    setTimeout(() => t.remove(), kind === 'bad' ? 6000 : 3200);
+  };
+  K.modal = ({ title, body, actions, onClose, wide }) => {
+    const scrim = K.h('div', { class: 'scrim modal-scrim' });
+    const box = K.h('div', { class: 'modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': title, style: wide ? { width: 'min(820px, calc(100% - 24px))' } : null });
+    const close = (v) => { scrim.remove(); box.remove(); document.removeEventListener('keydown', esc); onClose && onClose(v); };
+    const esc = (e) => { if (e.key === 'Escape') close(null); };
+    document.addEventListener('keydown', esc);
+    scrim.addEventListener('click', () => close(null));
+    const acts = (actions || []).map((a) => K.h('button', { class: 'btn ' + (a.kind || ''), type: 'button', id: a.id, onclick: async () => { if (a.onClick) { const r = await a.onClick(close); if (r === false) return; } if (!a.keep) close(a.value); } }, a.label));
+    box.append(K.h('div', { class: 'row between' }, K.h('h2', null, title), K.h('button', { class: 'btn ghost icon-btn', type: 'button', 'aria-label': 'Fechar', onclick: () => close(null) }, K.icon('x'))), body || '', acts.length ? K.h('div', { class: 'row end' }, acts) : '');
+    document.body.append(scrim, box);
+    const f = box.querySelector('input, select, textarea, .btn.primary'); if (f) setTimeout(() => { if (!box.contains(document.activeElement)) f.focus(); }, 30);
+    return close;
+  };
+  K.confirmar = (title, text, ok, kind) => new Promise((res) => {
+    K.modal({ title, body: K.h('p', { class: 'muted' }, text), onClose: (v) => res(v === true), actions: [{ label: 'Cancelar', kind: 'ghost', value: false }, { label: ok || 'Confirmar', kind: kind || 'primary', value: true }] });
+  });
+  K.drawer = ({ title, onClose }) => {
+    const scrim = K.h('div', { class: 'scrim' });
+    const head = K.h('div', { class: 'drawer-h' });
+    const body = K.h('div', { class: 'drawer-b' });
+    const box = K.h('aside', { class: 'drawer', role: 'dialog', 'aria-label': title }, head, body);
+    const close = () => { scrim.remove(); box.remove(); document.removeEventListener('keydown', esc); onClose && onClose(); };
+    const esc = (e) => { if (e.key === 'Escape' && !document.querySelector('.modal')) close(); };
+    document.addEventListener('keydown', esc);
+    scrim.addEventListener('click', close);
+    head.append(K.h('button', { class: 'btn ghost icon-btn', type: 'button', 'aria-label': 'Fechar painel', onclick: close }, K.icon('x')));
+    document.body.append(scrim, box);
+    return { head, body, close, box };
+  };
+
+  // --------------------------------------------------------- capacidades
+  K.cap = { db: null, user: null, sample: null, downloads: null };
+  K.initCaps = async (names) => {
+    const has = typeof window !== 'undefined' && window.claude && typeof window.claude.use === 'function';
+    await Promise.all(names.map(async (n) => { try { K.cap[n] = has ? await window.claude.use(n) : null; } catch (e) { K.cap[n] = null; } }));
+    return K.cap;
+  };
+  K.baixar = async (filename, data) => {
+    const dl = K.cap.downloads;
+    if (!dl) { K.toast('Download indisponível nesta visualização. Abra o app no claude.ai.', 'bad'); return false; }
+    try { await dl.save({ filename, data }); return true; } catch (e) {
+      const c = e && e.code;
+      if (c === 'declined') return false;
+      K.toast(c === 'rate_limited' ? 'Já existe um download aguardando confirmação.' : 'Não foi possível baixar o arquivo (' + (c || 'erro') + ').', 'bad');
+      return false;
+    }
+  };
+  K.dbErro = (e) => {
+    const c = e && e.code;
+    if (c === 'invalid_argument') return 'Sem permissão para salvar aqui, ou dado inválido.';
+    if (c === 'quota_exceeded') return 'O armazenamento do app está cheio. Apague registros antigos.';
+    if (c === 'resource_exhausted') return 'Muitas operações seguidas. Aguarde alguns segundos.';
+    if (c === 'unavailable') return 'Conexão instável. Tente de novo.';
+    return 'Não foi possível salvar (' + (c || 'erro') + ').';
+  };
+
+  // ------------------------------------------------------------- arquivos
+  K.lerBuffer = (file) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsArrayBuffer(file); });
+  K.sha256 = async (buf) => { try { const h = await crypto.subtle.digest('SHA-256', buf); return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, '0')).join(''); } catch (e) { return null; } };
+  K.b64 = (u8) => { let s = ''; const CH = 0x8000; for (let i = 0; i < u8.length; i += CH) s += String.fromCharCode.apply(null, u8.subarray(i, i + CH)); return btoa(s); };
+  K.unb64 = (b) => { const s = atob(b); const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
+  K.dropzone = ({ label, hint, accept, multiple, onFiles, id }) => {
+    const input = K.h('input', { type: 'file', accept, multiple: !!multiple, hidden: true, id });
+    const z = K.h('label', { class: 'drop', for: id }, K.icon('upload'), K.h('strong', null, label), hint ? K.h('span', { class: 'small faint' }, hint) : '', input);
+    input.addEventListener('change', () => { if (input.files.length) onFiles([...input.files]); input.value = ''; });
+    z.addEventListener('dragover', (e) => { e.preventDefault(); z.classList.add('over'); });
+    z.addEventListener('dragleave', () => z.classList.remove('over'));
+    z.addEventListener('drop', (e) => { e.preventDefault(); z.classList.remove('over'); const fs = [...(e.dataTransfer.files || [])]; if (fs.length) onFiles(multiple ? fs : fs.slice(0, 1)); });
+    return z;
+  };
+
+  // ------------------------------------------------------- bibliotecas (CDN)
+  const CDN = {
+    d3: 'https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js',
+    pdf: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js',
+    pdfw: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js',
+    pizzip: 'https://cdn.jsdelivr.net/npm/pizzip@3.1.7/dist/pizzip.min.js',
+    docx: 'https://cdn.jsdelivr.net/npm/docxtemplater@3.47.4/build/docxtemplater.js',
+    jspdf: 'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js',
+    autotable: 'https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js',
+  };
+  K.CDN = CDN;
+  const loaded = {};
+  K.script = (key) => loaded[key] || (loaded[key] = new Promise((res, rej) => {
+    const s = document.createElement('script'); s.src = CDN[key]; s.async = false;
+    s.onload = () => res(); s.onerror = () => { delete loaded[key]; rej(new Error('Não foi possível carregar ' + key)); };
+    document.head.append(s);
+  }));
+  K.libs = async (...keys) => { for (const k of keys) await K.script(k); };
+
+  // ------------------------------------------------------------------ PDF
+  // Texto com layout: agrupa itens por linha (y) e separa colunas por tabulação.
+  // Sem worker separado: o pdf.worker roda no próprio thread da página (o sandbox não aceita worker de outro domínio).
+  K.pdfAbrir = async (buf) => {
+    await K.libs('pdf', 'pdfw');
+    const lib = window.pdfjsLib;
+    lib.GlobalWorkerOptions.workerSrc = CDN.pdfw;
+    return lib.getDocument({ data: new Uint8Array(buf.slice(0)), isEvalSupported: false, disableFontFace: true, useSystemFonts: false }).promise;
+  };
+  K.pdfTexto = async (buf, opts) => {
+    opts = opts || {};
+    const doc = await K.pdfAbrir(buf);
+    const n = Math.min(doc.numPages, opts.maxPages || 60);
+    const pages = [];
+    for (let i = 1; i <= n; i++) {
+      const pg = await doc.getPage(i);
+      const tc = await pg.getTextContent();
+      const items = tc.items.filter((it) => it.str && it.str.trim()).map((it) => ({ x: it.transform[4], y: it.transform[5], w: it.width, s: it.str }));
+      items.sort((a, b) => (Math.abs(b.y - a.y) > 2.5 ? b.y - a.y : a.x - b.x));
+      const lines = []; let cur = null;
+      for (const it of items) {
+        if (!cur || Math.abs(cur.y - it.y) > 2.5) { cur = { y: it.y, parts: [] }; lines.push(cur); }
+        cur.parts.push(it);
+      }
+      const txt = lines.map((l) => { let out = '', lastEnd = null; for (const p of l.parts) { if (lastEnd != null) out += p.x - lastEnd > 12 ? '\t' : (p.x - lastEnd > 1 ? ' ' : ''); out += p.s; lastEnd = p.x + p.w; } return out; }).join('\n');
+      pages.push(txt);
+      if (opts.onPage) opts.onPage(i, n);
+    }
+    return { paginas: doc.numPages, lidas: n, pages, chars: pages.reduce((s, p) => s + p.length, 0) };
+  };
+  // Páginas como JPEG (para PDF escaneado ou planta sem texto).
+  K.pdfImagens = async (buf, paginas, maxLado) => {
+    const doc = await K.pdfAbrir(buf);
+    const out = [];
+    for (const i of paginas) {
+      if (i > doc.numPages) break;
+      const pg = await doc.getPage(i);
+      const v1 = pg.getViewport({ scale: 1 });
+      const sc = Math.min(3, (maxLado || 1600) / Math.max(v1.width, v1.height));
+      const vp = pg.getViewport({ scale: sc });
+      const cv = document.createElement('canvas'); cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
+      const ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+      await pg.render({ canvasContext: ctx, viewport: vp }).promise;
+      out.push(await new Promise((r) => cv.toBlob(r, 'image/jpeg', 0.85)));
+    }
+    return out;
+  };
+
+  // ------------------------------------------------------------------- IA
+  K.iaMsg = (e) => ({
+    not_granted: 'O uso do Claude não foi autorizado nesta página. Autorize no aviso do claude.ai e tente de novo.',
+    sampling_disabled: 'O Claude não está disponível para esta conta.',
+    rate_limited: 'Limite de uso do Claude atingido agora. Tente de novo em alguns minutos.',
+    prompt_too_large: 'Os arquivos têm texto demais para uma análise só. Envie menos páginas.',
+    invalid_json: 'A resposta veio fora do formato esperado. Tente de novo.',
+    refused: 'O Claude recusou analisar este conteúdo.',
+    session_expired: 'Sua sessão expirou. Entre de novo no claude.ai.',
+    cancelled: 'Análise interrompida.',
+    images_unavailable: 'Esta visualização não envia imagens ao Claude.',
+  }[e && e.code] || 'Falha na análise (' + ((e && e.code) || 'erro') + '). Tente de novo.');
+  /** Chama o Claude e devolve JSON. log(texto) recebe o andamento. */
+  K.iaJson = async (prompt, opts) => {
+    opts = opts || {};
+    const sample = K.cap.sample;
+    if (!sample) { const e = new Error('sem IA'); e.code = 'sampling_disabled'; throw e; }
+    const o = { modelTier: opts.tier || 'default', cache: false };
+    if (opts.signal) o.signal = opts.signal;
+    if (opts.images && opts.images.length) o.images = opts.images;
+    if (opts.onText) o.onText = opts.onText;
+    return sample.json(prompt, o);
+  };
+  K.iaLimites = async () => { try { return K.cap.sample ? await K.cap.sample.limits() : null; } catch (e) { return null; } };
+  K.corta = (s, n) => (s.length > n ? s.slice(0, n) + '\n[... texto cortado em ' + n + ' caracteres]' : s);
+
+  root.K = K;
+})(window);
+
+</script>
+<script>
+/* Prompts do Diário de Obra. Cada um pede só JSON e proíbe inventar dado ausente. */
+(function (root) {
+  'use strict';
+  const GRUPOS = ['Mobilização', 'Demolição', 'Instalações', 'Civil', 'Impermeabilização', 'Esquadrias', 'Forro', 'Revestimentos', 'Pintura', 'Marcenaria', 'Inst. finais', 'Piso', 'Limpeza', 'Outros'];
+  const P = { GRUPOS };
+
+  P.cronograma = (texto) => `Você é engenheiro de planejamento de obras. Abaixo está o conteúdo de um cronograma de obra (texto extraído de PDF ou planilha; colunas separadas por tabulação).
+
+Tarefa: extrair as ETAPAS executivas da obra.
+
+Regras:
+- Uma etapa é um pacote de serviço com início e término (ex.: "Demolições", "Forro de gesso"). Ignore a linha-resumo do projeto inteiro e títulos de grupo que só somam as tarefas abaixo deles, a menos que não haja tarefas abaixo.
+- Tarefa com duração zero é marco: vai em "marcos", não em "etapas".
+- Datas em AAAA-MM-DD. Converta dd/mm/aaaa, dd/mm/aa ou nomes de mês. Se faltar o ano, deduza pela sequência das datas. Nunca invente data: se não houver, use null e explique em "avisos".
+- "codigo": a numeração do cronograma (EDT/ID) se houver; senão numere "01", "02", ...
+- "grupo": um destes: ${GRUPOS.join(', ')}.
+- Mantenha o nome da etapa como está no cronograma.
+
+Responda somente com JSON neste formato:
+{"obra":{"nome":null,"inicio":"AAAA-MM-DD","termino":"AAAA-MM-DD"},"etapas":[{"codigo":"01","nome":"...","grupo":"...","inicio":"AAAA-MM-DD","termino":"AAAA-MM-DD"}],"marcos":[{"nome":"...","data":"AAAA-MM-DD"}],"avisos":["..."]}
+
+CRONOGRAMA:
+<<<
+${texto}
+>>>`;
+
+  P.custos = (etapas, planilha) => `Você é orçamentista de obras. Abaixo estão (1) as etapas do cronograma e (2) a planilha de custos da obra (uma linha por linha da planilha; a primeira coluna é o número da linha; colunas separadas por tabulação).
+
+Tarefa: somar o custo da planilha por etapa do cronograma.
+
+Regras:
+- Use um único nível da planilha: se houver subtotais por grupo e itens detalhados, some os itens OU os subtotais, nunca os dois. Diga qual usou em "criterio".
+- Cada item vai para a etapa que o executa (ex.: "gesso acartonado" vai para "Forro de gesso"; "porcelanato" vai para "Revestimentos"). Se um item serve a várias etapas, reparta e explique em "avisos".
+- Itens que não cabem em nenhuma etapa (taxas, administração, BDI, projetos, seguros) vão em "sem_etapa".
+- "total_planilha" é o total geral que a própria planilha declara, para conferência; null se não houver.
+- Valores em reais como número (ex.: 18473.5), sem texto.
+- "trechos": para cada etapa, até 6 descrições curtas dos itens que você somou nela (servem para saber em quais ambientes a etapa acontece).
+
+Responda somente com JSON:
+{"criterio":"...","total_planilha":null,"etapas":[{"codigo":"01","custo":0,"trechos":["..."]}],"sem_etapa":[{"descricao":"...","valor":0}],"avisos":["..."]}
+
+ETAPAS:
+${JSON.stringify(etapas.map((e) => ({ codigo: e.codigo, nome: e.nome })))}
+
+PLANILHA:
+<<<
+${planilha}
+>>>`;
+
+  P.ambientes = (texto, comImagens) => `Você é arquiteto. ${comImagens ? 'As imagens anexadas são pranchas do projeto da obra. ' : ''}Abaixo está o texto extraído das pranchas de projeto (nomes de ambientes, áreas, legendas, notas).
+
+Tarefa: listar os AMBIENTES do imóvel que a obra vai tocar.
+
+Regras:
+- Nome do ambiente como aparece no projeto, padronizado com inicial maiúscula (ex.: "Banho master", "Sala de estar"). Junte variações de grafia; não repita.
+- "tipo": "molhado" (banheiros, lavabo, cozinha, área de serviço), "seco", "externo" (varanda, terraço), "servico" (dependências) ou "circulacao".
+- "area_m2" quando a prancha informar; senão null.
+- Ignore carimbo, cotas, legendas de material e notas gerais.
+
+Responda somente com JSON:
+{"ambientes":[{"nome":"...","tipo":"seco","area_m2":null}],"avisos":["..."]}
+
+TEXTO DAS PRANCHAS:
+<<<
+${texto}
+>>>`;
+
+  P.matriz = (etapas, ambientes, trechos) => `Você é engenheiro residente de obra. Para cada etapa do cronograma, diga em quais ambientes ela acontece.
+
+Regras:
+- Etapas gerais (mobilização, proteção, canteiro, quadros elétricos, limpeza final, ART) acontecem só em "Geral".
+- Impermeabilização: só ambientes molhados ou externos, salvo se o orçamento indicar outros.
+- Hidráulica, louças e metais: só ambientes molhados. Elétrica, pintura e forro: em geral todos os ambientes internos.
+- Use os trechos do orçamento para decidir (ex.: se o orçamento só cita bancada da cozinha, a etapa de bancadas acontece só na cozinha).
+- Use exatamente os nomes de ambiente da lista. Na dúvida, inclua o ambiente e registre em "avisos": o engenheiro vai revisar.
+
+Responda somente com JSON:
+{"matriz":[{"codigo":"01","ambientes":["Geral"]}],"avisos":["..."]}
+
+ETAPAS:
+${JSON.stringify(etapas.map((e) => ({ codigo: e.codigo, nome: e.nome, grupo: e.grupo })))}
+
+AMBIENTES:
+${JSON.stringify(['Geral'].concat(ambientes.map((a) => a.nome + ' (' + (a.tipo || '?') + ')')))}
+
+TRECHOS DO ORÇAMENTO POR ETAPA:
+${JSON.stringify(trechos || {})}`;
+
+  root.PromptsObra = P;
+})(window);
+
+</script>
+<script>
+/* Configuração da obra: dados → arquivos (cronograma, custos, projetos) → revisão → gerar painel.
+   A IA propõe; o engenheiro revisa e confirma. Nada vai para o painel sem passar pela revisão. */
+(function () {
+  'use strict';
+  const { h, icon } = K;
+  const P = window.PromptsObra;
+  let C; // contexto do app
+
+  const novoWz = (cfg) => ({
+    passo: 1,
+    dados: Object.assign({ nome: '', codigo: '', cliente: '', endereco: '', cidade: 'Belo Horizonte/MG', municipais: '', carnaval: true, sextaSanta: true, corpus: true, ok: -2, atencao: -5, inicio: '', termino: '' },
+      cfg ? { nome: cfg.nome, codigo: cfg.codigo, cliente: cfg.cliente, endereco: cfg.endereco, cidade: cfg.cidade || 'Outra', municipais: (cfg.feriados_municipais || []).map((f) => (f.mmdd ? f.mmdd.slice(3) + '/' + f.mmdd.slice(0, 2) : K.br(f.data)) + ' ' + (f.nome || '')).join('\n'),
+        carnaval: (cfg.opcoes || {}).carnaval !== false, sextaSanta: (cfg.opcoes || {}).sextaSanta !== false, corpus: (cfg.opcoes || {}).corpus !== false, ok: (cfg.limiares || {}).ok ?? -2, atencao: (cfg.limiares || {}).atencao ?? -5, inicio: cfg.inicio, termino: cfg.termino } : {}),
+    arqs: { cronograma: null, custos: null, projetos: [] }, log: [], rodando: false, res: null, ctl: null,
+  });
+
+  function render(c, ctx) {
+    C = ctx; const S = C.S;
+    const page = h('div', { class: 'page' }); c.append(page);
+    if (S.cfg && !S.wz) return resumo(page);
+    if (!S.wz) S.wz = novoWz(null);
+    const wz = S.wz;
+    const passos = ['Dados da obra', 'Arquivos', 'Revisão'];
+    page.append(h('div', { class: 'row between' }, h('h1', null, S.cfg ? 'Refazer o plano da obra' : 'Configurar a obra'),
+      S.cfg ? h('button', { class: 'btn ghost', type: 'button', onclick: () => { S.wz = null; C.render(); } }, 'Cancelar') : ''),
+    h('div', { class: 'row' }, passos.map((p, i) => h('span', { class: 'pill ' + (wz.passo === i + 1 ? 'gold' : wz.passo > i + 1 ? 'ok' : 'plain') }, (i + 1) + '. ' + p))));
+    if (wz.passo === 1) passoDados(page, wz);
+    else if (wz.passo === 2) passoArquivos(page, wz);
+    else passoRevisao(page, wz);
+  }
+
+  // --------------------------------------------------------------- resumo
+  function resumo(page) {
+    const S = C.S, cfg = S.cfg;
+    const nServ = S.etapas.reduce((s, e) => s + (e.servicos || []).length, 0);
+    const fontes = (S.interno.fontes && S.interno.fontes.arquivos) || [];
+    page.append(h('div', { class: 'row between' }, h('h1', null, 'Configuração'), h('div', { class: 'row' },
+      h('button', { class: 'btn', type: 'button', onclick: baixarModelo }, icon('download'), 'Modelo de cronograma'),
+      h('button', { class: 'btn primary', type: 'button', onclick: () => { S.wz = novoWz(cfg); C.render(); } }, icon('refresh'), 'Refazer o plano'))),
+    h('div', { class: 'grid two' },
+      h('div', { class: 'card stack' }, h('h2', null, 'Obra'), linha('Nome', cfg.nome), linha('Código', cfg.codigo), linha('Cliente', cfg.cliente), linha('Endereço', cfg.endereco),
+        linha('Período', K.br(cfg.inicio) + ' a ' + K.br(cfg.termino)), linha('Feriados municipais', (cfg.feriados_municipais || []).map((f) => f.nome).join(', ') || '—'),
+        linha('Situação', 'em dia até ' + (cfg.limiares || {}).ok + ' p.p. · atenção até ' + (cfg.limiares || {}).atencao + ' p.p.'),
+        h('div', { class: 'row end' }, h('button', { class: 'btn sm', type: 'button', onclick: editarDados }, 'Editar dados'))),
+      h('div', { class: 'card stack' }, h('h2', null, 'Plano'), linha('Etapas', S.etapas.length), linha('Serviços', nServ), linha('Ambientes', (cfg.ambientes || []).length),
+        linha('Peso', { custo: 'Custo orçado por etapa', duracao: 'Dias úteis por etapa', manual: 'Plano detalhado importado' }[cfg.peso] || cfg.peso),
+        linha('Gerado em', K.quando(cfg.atualizado_em)),
+        fontes.length ? h('div', { class: 'stack', style: { gap: '4px' } }, h('span', { class: 'small muted' }, 'Arquivos analisados'), fontes.map((f) => h('div', { class: 'small' }, h('span', { class: 'tag' }, f.tipo), ' ', f.nome, h('span', { class: 'mono faint' }, ' sha256 ' + String(f.sha256 || '').slice(0, 12))))) : '')));
+  }
+  const linha = (k, v) => h('div', { class: 'row between', style: { borderBottom: '1px solid var(--line)', paddingBottom: '6px' } }, h('span', { class: 'muted small' }, k), h('span', { style: { textAlign: 'right' } }, v == null || v === '' ? '—' : String(v)));
+
+  function editarDados() {
+    const S = C.S; const wz = novoWz(S.cfg); const body = h('div', { class: 'stack' }); formDados(body, wz.dados, true);
+    K.modal({ title: 'Dados da obra', body, wide: true, actions: [{ label: 'Cancelar', kind: 'ghost' }, { label: 'Salvar', kind: 'primary', onClick: async () => {
+      const d = wz.dados; const err = validarDados(d, true); if (err) { K.toast(err, 'bad'); return false; }
+      try { await K.cap.db.doc('obra/config').update(Object.assign(dadosParaCfg(d), { atualizado_em: new Date().toISOString() })); K.toast('Dados da obra salvos.'); } catch (e) { K.toast(K.dbErro(e), 'bad'); return false; }
+    } }] });
+  }
+
+  // --------------------------------------------------------------- passo 1
+  function formDados(box, d, edicao) {
+    const inp = (k, label, attrs) => h('label', { class: 'field' + ((attrs && attrs.full) ? ' full' : '') }, h('span', null, label), h('input', Object.assign({ class: 'input', id: 'd-' + k, value: d[k] ?? '', oninput: (e) => { d[k] = e.target.type === 'number' ? Number(e.target.value) : e.target.value; } }, attrs || {}, { full: null })));
+    const cidade = h('select', { class: 'input', id: 'd-cidade' }, Object.keys(Avanco.PRESETS).concat(['Outra']).map((c) => h('option', { value: c }, c)));
+    cidade.value = d.cidade || 'Outra';
+    const mun = h('textarea', { class: 'input', id: 'd-mun', rows: 3, placeholder: 'Um por linha: dd/mm Nome do feriado' }, d.municipais || '');
+    cidade.addEventListener('change', () => { d.cidade = cidade.value; const p = Avanco.PRESETS[cidade.value]; if (p) { d.municipais = p.map((f) => f.mmdd.slice(3) + '/' + f.mmdd.slice(0, 2) + ' ' + f.nome).join('\n'); mun.value = d.municipais; } });
+    mun.addEventListener('input', () => { d.municipais = mun.value; });
+    const chk = (k, label) => h('label', { class: 'row', style: { gap: '6px' } }, h('input', { type: 'checkbox', id: 'd-' + k, checked: d[k], onchange: (e) => { d[k] = e.target.checked; } }), label);
+    box.append(h('div', { class: 'form' },
+      inp('nome', 'Nome da obra *', { required: true, placeholder: 'Ex.: Ap 101 – Residência Silva' }), inp('codigo', 'Código', { placeholder: 'Ex.: Obra 44' }), inp('cliente', 'Cliente'),
+      inp('endereco', 'Endereço da obra', { full: true }),
+      inp('inicio', 'Início' + (edicao ? '' : ' (vem do cronograma)'), { type: 'date' }), inp('termino', 'Término / entrega' + (edicao ? '' : ' (vem do cronograma)'), { type: 'date' }),
+      h('label', { class: 'field' }, h('span', null, 'Cidade (feriados municipais)'), cidade),
+      h('label', { class: 'field full' }, h('span', null, 'Feriados municipais'), mun),
+      h('div', { class: 'field full' }, h('span', null, 'Datas móveis consideradas feriado'), h('div', { class: 'row' }, chk('carnaval', 'Carnaval (seg e ter)'), chk('sextaSanta', 'Sexta-feira Santa'), chk('corpus', 'Corpus Christi'))),
+      inp('ok', 'Em dia até (p.p.)', { type: 'number', step: 0.5, max: 0 }), inp('atencao', 'Atenção até (p.p.)', { type: 'number', step: 0.5, max: 0 })));
+  }
+  function municipais(txt) {
+    const out = [];
+    for (const l of String(txt || '').split('\n')) {
+      const m = /^\s*(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\s*[-–:]?\s*(.*)$/.exec(l);
+      if (!m) continue;
+      const dd = m[1].padStart(2, '0'), mm = m[2].padStart(2, '0');
+      if (m[3]) { const y = m[3].length === 2 ? '20' + m[3] : m[3]; out.push({ data: y + '-' + mm + '-' + dd, nome: m[4].trim() || 'Feriado' }); } else out.push({ mmdd: mm + '-' + dd, nome: m[4].trim() || 'Feriado municipal' });
+    }
+    return out;
+  }
+  const dadosParaCfg = (d) => ({ nome: d.nome.trim(), codigo: (d.codigo || '').trim(), cliente: (d.cliente || '').trim(), endereco: (d.endereco || '').trim(), cidade: d.cidade,
+    feriados_municipais: municipais(d.municipais), opcoes: { carnaval: !!d.carnaval, sextaSanta: !!d.sextaSanta, corpus: !!d.corpus },
+    limiares: { ok: Number(d.ok) || -2, atencao: Number(d.atencao) || -5 }, ...(d.inicio ? { inicio: d.inicio } : {}), ...(d.termino ? { termino: d.termino } : {}) });
+  function validarDados(d, exigeDatas) {
+    if (!d.nome || !d.nome.trim()) return 'Informe o nome da obra.';
+    if (Number(d.atencao) > Number(d.ok)) return 'O limite de atenção deve ser menor (mais negativo) que o de em dia.';
+    if (exigeDatas && (!d.inicio || !d.termino)) return 'Informe início e término.';
+    if (d.inicio && d.termino && d.termino < d.inicio) return 'O término é anterior ao início.';
+    return null;
+  }
+  function passoDados(page, wz) {
+    const box = h('div', { class: 'card' }); formDados(box, wz.dados, false); page.append(box,
+      h('div', { class: 'row end' }, h('button', { class: 'btn primary', type: 'button', onclick: () => { const e = validarDados(wz.dados); if (e) { K.toast(e, 'bad'); return; } wz.passo = 2; C.render(); } }, 'Continuar')));
+  }
+
+  // --------------------------------------------------------------- passo 2
+  function passoArquivos(page, wz) {
+    const a = wz.arqs;
+    const fileRow = (f, onRm) => h('div', { class: 'file' }, icon('file'), h('span', { class: 'nm' }, f.name), h('span', { class: 'small faint' }, Math.round(f.size / 1024) + ' KB'), h('button', { class: 'btn ghost sm', type: 'button', 'aria-label': 'Remover ' + f.name, onclick: onRm }, icon('x')));
+    const slot = (titulo, desc, key, accept, multiple) => h('div', { class: 'card stack' }, h('div', null, h('h2', null, titulo), h('p', { class: 'small muted' }, desc)),
+      multiple ? a[key].map((f, i) => fileRow(f, () => { a[key].splice(i, 1); C.render(); })) : (a[key] ? fileRow(a[key], () => { a[key] = null; C.render(); }) : ''),
+      (!multiple && a[key]) ? '' : K.dropzone({ id: 'f-' + key, label: multiple ? 'Adicionar PDFs' : 'Escolher arquivo', hint: accept.replace(/\./g, '').toUpperCase().replace(/,/g, ' · '), accept, multiple, onFiles: (fs) => { if (multiple) a[key].push(...fs); else a[key] = fs[0]; C.render(); } }));
+    page.append(
+      h('div', { class: 'note info' }, icon('info'), h('div', null, 'O Claude lê os arquivos aqui no navegador e propõe etapas, custos por etapa e ambientes. Você revisa tudo no próximo passo. ', h('b', null, 'Melhor resultado: '), 'cronograma exportado em Excel no nosso modelo (as datas e custos entram sem interpretação). ', h('button', { class: 'btn sm', type: 'button', onclick: baixarModelo, style: { marginLeft: '6px' } }, icon('download'), 'Baixar modelo'))),
+      h('div', { class: 'grid two' },
+        slot('Cronograma', 'Etapas com início e término. PDF do MS Project/Excel, planilha ou o nosso modelo.', 'cronograma', '.pdf,.xlsx,.csv', false),
+        slot('Planilha de custos', 'Orçamento da obra. Define o peso de cada etapa no avanço.', 'custos', '.xlsx,.csv,.pdf', false)),
+      slot('Projetos', 'Pranchas de arquitetura (PDF). Servem para listar os ambientes da obra.', 'projetos', '.pdf', true));
+    if (wz.log.length || wz.rodando) page.append(h('div', { class: 'card stack' }, h('div', { class: 'row between' }, h('h2', null, 'Análise'), wz.rodando ? h('button', { class: 'btn sm', type: 'button', onclick: () => wz.ctl && wz.ctl.abort() }, 'Parar') : ''),
+      wz.rodando ? h('div', { class: 'progress' }, h('i')) : '', h('div', { class: 'log', id: 'wz-log' }, wz.log.join('\n'))));
+    page.append(h('div', { class: 'row between' }, h('button', { class: 'btn ghost', type: 'button', onclick: () => { wz.passo = 1; C.render(); } }, icon('back'), 'Voltar'),
+      h('div', { class: 'row' },
+        h('button', { class: 'btn', type: 'button', disabled: wz.rodando, onclick: () => { wz.res = planoVazio(wz); wz.passo = 3; C.render(); } }, 'Montar à mão'),
+        h('button', { class: 'btn primary', type: 'button', disabled: wz.rodando || !a.cronograma, onclick: () => analisar(wz) }, icon('spark'), 'Analisar com Claude'))));
+  }
+  const planoVazio = (wz) => ({ etapas: [{ codigo: '01', nome: '', grupo: 'Outros', inicio: wz.dados.inicio || K.today(), termino: wz.dados.termino || K.today(), custo: null, marco: false, dist: 'paralelo', equipes: 2 }], ambientes: [{ nome: 'Geral', tipo: 'geral' }], matriz: {}, peso: 'duracao', avisos: [], fontes: [], custosInfo: null });
+
+  function baixarModelo() {
+    (async () => {
+      await K.libs('pizzip');
+      const rows = [['Código', 'Etapa', 'Início', 'Término', 'Custo (R$)', 'Ambientes (separe por ;)', 'Grupo'],
+        ['01', 'Mobilização e proteções', '2027-01-04', '2027-01-08', 12000, 'Geral', 'Mobilização'],
+        ['02', 'Demolições', '2027-01-11', '2027-01-29', 38000, 'Sala; Cozinha; Banho social', 'Demolição'],
+        ['03', 'Instalações elétricas e hidráulicas', '2027-02-01', '2027-02-26', 95000, 'Sala; Cozinha; Banho social', 'Instalações']];
+      const bytes = XlsxEngine.makeSimpleXlsx([{ name: 'Cronograma', rows, widths: [9, 46, 13, 13, 15, 40, 16], styles: [0, 4, 2, 2, 3, 4, 0] },
+        { name: 'Grupos', rows: [['Grupos aceitos']].concat(P.GRUPOS.map((g) => [g])), widths: [24] }]);
+      await K.baixar('Modelo de cronograma.xlsx', bytes);
+    })().catch(() => K.toast('Não foi possível gerar o modelo.', 'bad'));
+  }
+
+  // --------------------------------------------------------------- leitura
+  const isoDe = (v) => {
+    if (v == null || v === '') return null;
+    if (typeof v === 'number' && v > 20000 && v < 80000) return XlsxEngine.serialToIso(v);
+    const s = String(v).trim();
+    if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+    const m = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})/.exec(s);
+    if (m) { const y = m[3].length === 2 ? '20' + m[3] : m[3]; return y + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0'); }
+    return null;
+  };
+  function csvRows(txt) {
+    const sep = (txt.split('\n')[0].match(/;/g) || []).length >= (txt.split('\n')[0].match(/,/g) || []).length ? ';' : ',';
+    const rows = []; let row = [], cur = '', q = false;
+    for (let i = 0; i < txt.length; i++) {
+      const ch = txt[i];
+      if (q) { if (ch === '"') { if (txt[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch; continue; }
+      if (ch === '"') q = true; else if (ch === sep) { row.push(cur); cur = ''; } else if (ch === '\n') { row.push(cur); rows.push(row); row = []; cur = ''; } else if (ch !== '\r') cur += ch;
+    }
+    if (cur || row.length) { row.push(cur); rows.push(row); }
+    return rows.map((r) => r.map((x) => (x === '' ? null : x)));
+  }
+  async function lerPlanilha(file) {
+    const buf = await K.lerBuffer(file);
+    if (/\.csv$/i.test(file.name)) return { buf, sheets: [{ name: file.name, rows: csvRows(new TextDecoder().decode(buf)) }] };
+    await K.libs('pizzip');
+    return { buf, sheets: XlsxEngine.readWorkbook(buf, { maxRows: 6000 }) };
+  }
+  const tsv = (sheets, limite) => { let out = ''; for (const sh of sheets) { out += '### Aba: ' + sh.name + '\n'; sh.rows.forEach((r, i) => { if (r && r.some((x) => x != null && x !== '')) out += (i + 1) + '\t' + r.map((x) => (x == null ? '' : String(x).replace(/\s+/g, ' '))).join('\t') + '\n'; }); if (out.length > limite) break; } return K.corta(out, limite); };
+  // Reconhece o nosso modelo (ou qualquer planilha com Etapa/Início/Término no cabeçalho).
+  function cronogramaDireto(sheets) {
+    const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+    for (const sh of sheets) {
+      for (let r = 0; r < Math.min(15, sh.rows.length); r++) {
+        const hdr = (sh.rows[r] || []).map(norm);
+        const ci = (re) => hdr.findIndex((x) => re.test(x));
+        const cE = ci(/^(etapa|atividade|servico|tarefa|nome)/), cI = ci(/^(inicio|data de inicio|comeco)/), cT = ci(/^(termino|fim|data de termino|conclusao)/);
+        if (cE < 0 || cI < 0 || cT < 0) continue;
+        const cC = ci(/^(codigo|cod|item|id|edt|n)/), cV = ci(/^(custo|valor|orcamento)/), cA = ci(/^ambiente/), cG = ci(/^grupo/);
+        const etapas = [], matriz = {}; const ambs = new Set();
+        for (let k = r + 1; k < sh.rows.length; k++) {
+          const row = sh.rows[k] || []; const nome = row[cE];
+          if (!nome || !String(nome).trim()) continue;
+          const ini = isoDe(row[cI]), fim = isoDe(row[cT]);
+          const codigo = cC >= 0 && row[cC] != null ? String(row[cC]).trim() : String(etapas.length + 1).padStart(2, '0');
+          const grupo = cG >= 0 && row[cG] ? String(row[cG]).trim() : 'Outros';
+          etapas.push({ codigo, nome: String(nome).trim(), grupo: P.GRUPOS.includes(grupo) ? grupo : grupo || 'Outros', inicio: ini, termino: fim, custo: cV >= 0 ? (K.parseNum(row[cV]) || null) : null });
+          if (cA >= 0 && row[cA]) { const l = String(row[cA]).split(/[;,]/).map((x) => x.trim()).filter(Boolean); matriz[codigo] = l; l.forEach((x) => ambs.add(x)); }
+        }
+        if (etapas.length) return { etapas, matriz: Object.keys(matriz).length ? matriz : null, ambientes: [...ambs] };
+      }
+    }
+    return null;
+  }
+
+  // --------------------------------------------------------------- análise
+  async function analisar(wz) {
+    const S = C.S; const a = wz.arqs;
+    wz.rodando = true; wz.log = []; wz.ctl = new AbortController();
+    const log = (t) => { wz.log.push(t); const el = document.getElementById('wz-log'); if (el) { el.textContent = wz.log.join('\n'); el.scrollTop = el.scrollHeight; } };
+    C.render();
+    const res = { etapas: [], ambientes: [{ nome: 'Geral', tipo: 'geral' }], matriz: {}, peso: 'duracao', avisos: [], fontes: [], custosInfo: null };
+    const ia = async (rotulo, prompt, tier, imgs) => {
+      log('→ ' + rotulo + ' (Claude, ' + Math.round(prompt.length / 1000) + ' mil caracteres)…');
+      let tick = 0;
+      const r = await K.iaJson(prompt, { tier, signal: wz.ctl.signal, images: imgs, onText: () => { if (++tick % 40 === 0) log('   … escrevendo'); } });
+      log('   ok');
+      return r;
+    };
+    try {
+      if (!K.cap.sample) throw Object.assign(new Error(''), { code: 'sampling_disabled' });
+      // 1. cronograma
+      let crono = null;
+      const fc = a.cronograma;
+      log('Lendo cronograma: ' + fc.name);
+      if (/\.(xlsx|csv)$/i.test(fc.name)) {
+        const { buf, sheets } = await lerPlanilha(fc);
+        res.fontes.push({ tipo: 'Cronograma', nome: fc.name, sha256: await K.sha256(buf), bytes: fc.size });
+        crono = cronogramaDireto(sheets);
+        if (crono) log('   modelo reconhecido: ' + crono.etapas.length + ' etapas lidas direto da planilha (sem interpretação).');
+        else crono = await ia('Interpretando cronograma', P.cronograma(tsv(sheets, 150000)), 'default');
+      } else {
+        const buf = await K.lerBuffer(fc);
+        res.fontes.push({ tipo: 'Cronograma', nome: fc.name, sha256: await K.sha256(buf), bytes: fc.size });
+        const t = await K.pdfTexto(buf, { maxPages: 40, onPage: (i, n) => { if (i === n) log('   ' + n + ' página(s) lidas'); } });
+        if (t.chars < 200) throw new Error('O PDF do cronograma não tem texto (parece escaneado). Exporte do MS Project/Excel em PDF com texto ou use o modelo em Excel.');
+        crono = await ia('Interpretando cronograma', P.cronograma(K.corta(t.pages.map((p, i) => '--- página ' + (i + 1) + ' ---\n' + p).join('\n'), 180000)), 'default');
+      }
+      res.etapas = (crono.etapas || []).filter((e) => e && e.nome).map((e, i) => ({ codigo: String(e.codigo || String(i + 1).padStart(2, '0')), nome: String(e.nome).trim(), grupo: P.GRUPOS.includes(e.grupo) ? e.grupo : (e.grupo || 'Outros'),
+        inicio: isoDe(e.inicio), termino: isoDe(e.termino), custo: e.custo ?? null, marco: false, dist: 'paralelo', equipes: 2 }));
+      if (!res.etapas.length) throw new Error('Nenhuma etapa encontrada no cronograma.');
+      (crono.avisos || []).forEach((x) => res.avisos.push('Cronograma: ' + x));
+      if (crono.obra) { if (!wz.dados.inicio && crono.obra.inicio) wz.dados.inicio = isoDe(crono.obra.inicio); if (!wz.dados.termino && crono.obra.termino) wz.dados.termino = isoDe(crono.obra.termino); if (!wz.dados.nome && crono.obra.nome) wz.dados.nome = crono.obra.nome; }
+      if (crono.matriz) res.matriz = crono.matriz;
+      if (crono.ambientes && crono.ambientes.length) crono.ambientes.forEach((n) => { if (!res.ambientes.some((x) => x.nome === n)) res.ambientes.push({ nome: n, tipo: '' }); });
+      (crono.marcos || []).forEach((m) => res.avisos.push('Marco no cronograma: ' + m.nome + ' em ' + K.br(isoDe(m.data))));
+      // 2. custos
+      let trechos = {};
+      if (a.custos) {
+        log('Lendo planilha de custos: ' + a.custos.name);
+        let txt, buf;
+        if (/\.pdf$/i.test(a.custos.name)) { buf = await K.lerBuffer(a.custos); const t = await K.pdfTexto(buf, { maxPages: 60 }); txt = K.corta(t.pages.join('\n'), 170000); }
+        else { const r = await lerPlanilha(a.custos); buf = r.buf; txt = tsv(r.sheets, 170000); }
+        res.fontes.push({ tipo: 'Custos', nome: a.custos.name, sha256: await K.sha256(buf), bytes: a.custos.size });
+        const cu = await ia('Distribuindo custos pelas etapas', P.custos(res.etapas, txt), 'complex');
+        const porCod = Object.fromEntries((cu.etapas || []).map((x) => [String(x.codigo), x]));
+        for (const e of res.etapas) { const x = porCod[e.codigo]; if (x && Number(x.custo) > 0) e.custo = Number(x.custo); if (x && x.trechos) trechos[e.codigo] = x.trechos.slice(0, 6); }
+        const soma = res.etapas.reduce((s, e) => s + (Number(e.custo) || 0), 0) + (cu.sem_etapa || []).reduce((s, x) => s + (Number(x.valor) || 0), 0);
+        res.custosInfo = { criterio: cu.criterio || '', total_planilha: cu.total_planilha ?? null, sem_etapa: cu.sem_etapa || [], soma };
+        if (cu.total_planilha && Math.abs(soma - cu.total_planilha) / cu.total_planilha > 0.005) res.avisos.push('Custos: a soma distribuída (' + K.brl(soma) + ') difere do total da planilha (' + K.brl(cu.total_planilha) + '). Confira antes de gerar.');
+        (cu.avisos || []).forEach((x) => res.avisos.push('Custos: ' + x));
+        if (res.etapas.every((e) => Number(e.custo) > 0)) res.peso = 'custo';
+      } else if (res.etapas.every((e) => Number(e.custo) > 0)) res.peso = 'custo';
+      // 3. projetos → ambientes
+      if (a.projetos.length) {
+        let texto = ''; const imgs = [];
+        const lim = await K.iaLimites();
+        for (const f of a.projetos) {
+          log('Lendo projeto: ' + f.name);
+          const buf = await K.lerBuffer(f);
+          res.fontes.push({ tipo: 'Projeto', nome: f.name, sha256: await K.sha256(buf), bytes: f.size });
+          const t = await K.pdfTexto(buf, { maxPages: 30 });
+          texto += '\n### ' + f.name + '\n' + t.pages.join('\n');
+          if (t.chars / Math.max(1, t.lidas) < 80 && lim && lim.images && imgs.length < lim.images.maxCount) {
+            log('   pouco texto: enviando imagens das pranchas');
+            const blobs = await K.pdfImagens(buf, [1, 2, 3].slice(0, lim.images.maxCount - imgs.length), 1600);
+            imgs.push(...blobs);
+          }
+        }
+        const am = await ia('Identificando ambientes', P.ambientes(K.corta(texto, 150000), imgs.length > 0), 'default', imgs);
+        for (const x of am.ambientes || []) if (x && x.nome && !res.ambientes.some((y) => y.nome.toLowerCase() === String(x.nome).toLowerCase())) res.ambientes.push({ nome: String(x.nome).trim(), tipo: x.tipo || '', area: x.area_m2 ?? null });
+        (am.avisos || []).forEach((x) => res.avisos.push('Projetos: ' + x));
+      }
+      // 4. matriz etapa × ambiente
+      if (!Object.keys(res.matriz).length) {
+        if (res.ambientes.length > 1) {
+          const mx = await ia('Definindo os ambientes de cada etapa', P.matriz(res.etapas, res.ambientes.filter((x) => x.nome !== 'Geral'), trechos), 'complex');
+          const nomes = new Set(res.ambientes.map((x) => x.nome));
+          for (const r of mx.matriz || []) res.matriz[String(r.codigo)] = (r.ambientes || []).map((n) => String(n).replace(/\s*\([^)]*\)\s*$/, '').trim()).filter((n) => nomes.has(n));
+          (mx.avisos || []).forEach((x) => res.avisos.push('Ambientes por etapa: ' + x));
+        } else for (const e of res.etapas) res.matriz[e.codigo] = ['Geral'];
+      }
+      // marcos padrão: última etapa de cada grupo
+      const ultimoDoGrupo = {}; for (const e of res.etapas) if (e.termino && (!ultimoDoGrupo[e.grupo] || e.termino > ultimoDoGrupo[e.grupo].termino)) ultimoDoGrupo[e.grupo] = e;
+      Object.values(ultimoDoGrupo).forEach((e) => { e.marco = true; });
+      if (!wz.dados.inicio) wz.dados.inicio = res.etapas.map((e) => e.inicio).filter(Boolean).sort()[0] || '';
+      if (!wz.dados.termino) wz.dados.termino = res.etapas.map((e) => e.termino).filter(Boolean).sort().pop() || '';
+      log('Pronto. Revise o plano.');
+      wz.res = res; wz.passo = 3;
+    } catch (e) {
+      log('✕ ' + (e && e.code ? K.iaMsg(e) : (e && e.message) || 'Falha na análise.'));
+      K.toast(e && e.code ? K.iaMsg(e) : (e && e.message) || 'Falha na análise.', 'bad');
+    } finally { wz.rodando = false; wz.ctl = null; C.render(); }
+  }
+
+  // --------------------------------------------------------------- passo 3
+  function feriadosDe(d) { const ini = d.inicio || K.today(); const fim = String(+(d.termino || ini).slice(0, 4) + 3) + '-12-31'; return Avanco.feriadosPeriodo(ini, fim, { carnaval: d.carnaval, sextaSanta: d.sextaSanta, corpus: d.corpus }, municipais(d.municipais)); }
+  function passoRevisao(page, wz) {
+    const r = wz.res, d = wz.dados;
+    const fer = feriadosDe(d);
+    const du = (a, b) => (a && b && b >= a ? Avanco.diasUteis(a, b, fer).length : 0);
+    const somaC = r.etapas.reduce((s, e) => s + (Number(e.custo) || 0), 0), somaD = r.etapas.reduce((s, e) => s + du(e.inicio, e.termino), 0);
+    const pesoE = (e) => (r.peso === 'custo' ? (somaC ? (Number(e.custo) || 0) / somaC : 0) : (somaD ? du(e.inicio, e.termino) / somaD : 0)) * 100;
+    const problemas = validarPlano(wz, fer);
+    const redraw = () => C.render();
+
+    if (r.avisos.length) page.append(h('details', { class: 'note warn', open: true }, h('summary', { style: { cursor: 'pointer', fontWeight: 600 } }, r.avisos.length + ' observação(ões) da análise — leia antes de gerar'), h('ul', { style: { margin: '8px 0 0', paddingLeft: '18px' } }, r.avisos.map((x) => h('li', null, x)))));
+    if (r.custosInfo) page.append(h('div', { class: 'note' }, icon('info'), h('div', null, 'Custos: ' + (r.custosInfo.criterio || '') + ' Distribuído nas etapas: ' + K.brl(somaC) + '.', r.custosInfo.total_planilha ? ' Total da planilha: ' + K.brl(r.custosInfo.total_planilha) + '.' : '',
+      (r.custosInfo.sem_etapa || []).length ? ' Fora das etapas (não pesam no avanço): ' + r.custosInfo.sem_etapa.map((x) => x.descricao + ' ' + K.brl(x.valor)).join('; ') + '.' : '')));
+
+    // período e peso
+    page.append(h('div', { class: 'card row between' },
+      h('div', { class: 'row' }, h('span', { class: 'muted' }, 'Período da obra'), h('input', { class: 'input', type: 'date', id: 'rv-ini', value: d.inicio || '', style: { width: '150px' }, onchange: (e) => { d.inicio = e.target.value; redraw(); } }), '→', h('input', { class: 'input', type: 'date', id: 'rv-fim', value: d.termino || '', style: { width: '150px' }, onchange: (e) => { d.termino = e.target.value; redraw(); } })),
+      h('div', { class: 'row' }, h('span', { class: 'muted' }, 'Peso das etapas'), h('div', { class: 'seg', role: 'group' },
+        h('button', { type: 'button', 'aria-pressed': r.peso === 'custo' ? 'true' : 'false', onclick: () => { r.peso = 'custo'; redraw(); } }, 'Custo'),
+        h('button', { type: 'button', 'aria-pressed': r.peso === 'duracao' ? 'true' : 'false', onclick: () => { r.peso = 'duracao'; redraw(); } }, 'Dias úteis')))));
+
+    // etapas
+    const tb = h('tbody');
+    r.etapas.forEach((e, i) => {
+      const set = (k, cast) => (ev) => { e[k] = cast ? cast(ev.target.value) : ev.target.value; };
+      const grupoSel = h('select', { class: 'input', style: { minWidth: '150px' }, onchange: (ev) => { e.grupo = ev.target.value; } }, P.GRUPOS.concat(P.GRUPOS.includes(e.grupo) ? [] : [e.grupo]).map((g) => h('option', { value: g }, g))); grupoSel.value = e.grupo;
+      const dist = h('select', { class: 'input', style: { minWidth: '130px' }, onchange: (ev) => { e.dist = ev.target.value; redraw(); } }, h('option', { value: 'paralelo' }, 'Paralelo'), h('option', { value: 'sequencia' }, 'Em sequência')); dist.value = e.dist || 'paralelo';
+      tb.append(h('tr', null,
+        h('td', { class: 'c' }, h('input', { type: 'checkbox', 'aria-label': 'Marco ao fim da etapa', checked: e.marco, onchange: (ev) => { e.marco = ev.target.checked; } })),
+        h('td', null, h('input', { class: 'input mono', value: e.codigo, style: { width: '64px' }, onchange: set('codigo') })),
+        h('td', { style: { minWidth: '220px' } }, h('input', { class: 'input', value: e.nome, onchange: set('nome') })),
+        h('td', null, grupoSel),
+        h('td', null, h('input', { class: 'input', type: 'date', value: e.inicio || '', onchange: (ev) => { e.inicio = ev.target.value; redraw(); } })),
+        h('td', null, h('input', { class: 'input', type: 'date', value: e.termino || '', onchange: (ev) => { e.termino = ev.target.value; redraw(); } })),
+        h('td', { class: 'n' }, String(du(e.inicio, e.termino))),
+        h('td', null, h('input', { class: 'input', inputmode: 'decimal', value: e.custo == null ? '' : K.num(e.custo, 2), style: { width: '130px', textAlign: 'right' }, onchange: (ev) => { const v = K.parseNum(ev.target.value); e.custo = isNaN(v) ? null : v; redraw(); } })),
+        h('td', { class: 'n', style: { fontWeight: 600 } }, K.pct(pesoE(e), 1)),
+        h('td', null, h('div', { class: 'row', style: { flexWrap: 'nowrap' } }, dist, e.dist === 'sequencia' ? h('input', { class: 'input', type: 'number', min: 1, max: 9, value: e.equipes || 2, title: 'Equipes em paralelo', 'aria-label': 'Equipes', style: { width: '58px' }, onchange: (ev) => { e.equipes = Math.max(1, Number(ev.target.value) || 1); } }) : '')),
+        h('td', null, h('button', { class: 'btn ghost sm', type: 'button', 'aria-label': 'Remover etapa', onclick: () => { r.etapas.splice(i, 1); redraw(); } }, icon('trash')))));
+    });
+    page.append(h('section', { class: 'card flush' }, h('div', { class: 'card-h' }, h('h2', null, 'Etapas (' + r.etapas.length + ')'), h('button', { class: 'btn sm', type: 'button', onclick: () => { const last = r.etapas[r.etapas.length - 1] || {}; r.etapas.push({ codigo: String(r.etapas.length + 1).padStart(2, '0'), nome: '', grupo: 'Outros', inicio: last.termino || d.inicio, termino: last.termino || d.termino, custo: null, marco: false, dist: 'paralelo', equipes: 2 }); redraw(); } }, icon('plus'), 'Etapa')),
+      h('div', { class: 'tw' }, h('table', { class: 't' }, h('thead', null, h('tr', null, ['Marco', 'Código', 'Etapa', 'Grupo', 'Início', 'Término', 'DU', 'Custo (R$)', 'Peso', 'Distribuição nos ambientes', ''].map((t, i) => h('th', { class: i === 6 || i === 8 ? 'n' : null }, t)))), tb))));
+
+    // ambientes
+    const novo = h('input', { class: 'input', placeholder: 'Novo ambiente', id: 'rv-amb', style: { width: '200px' } });
+    page.append(h('section', { class: 'card stack' }, h('h2', null, 'Ambientes (' + r.ambientes.length + ')'),
+      h('div', { class: 'row' }, r.ambientes.map((a, i) => h('span', { class: 'tag', style: { height: '26px', gap: '4px' } }, a.nome, a.tipo ? h('span', { class: 'faint' }, '· ' + a.tipo) : '', a.nome === 'Geral' ? '' : h('button', { class: 'btn ghost sm', type: 'button', style: { height: '20px', padding: '0 4px' }, 'aria-label': 'Remover ' + a.nome, onclick: () => { r.ambientes.splice(i, 1); for (const k of Object.keys(r.matriz)) r.matriz[k] = (r.matriz[k] || []).filter((n) => n !== a.nome); redraw(); } }, icon('x'))))),
+      h('div', { class: 'row' }, novo, h('button', { class: 'btn sm', type: 'button', onclick: () => { const n = novo.value.trim(); if (n && !r.ambientes.some((x) => x.nome === n)) { r.ambientes.push({ nome: n, tipo: '' }); redraw(); } } }, icon('plus'), 'Adicionar'))));
+
+    // matriz
+    const ambs = r.ambientes.map((a) => a.nome);
+    const mtb = h('tbody');
+    for (const e of r.etapas) {
+      const lst = r.matriz[e.codigo] || (r.matriz[e.codigo] = []);
+      mtb.append(h('tr', null, h('td', { style: { whiteSpace: 'nowrap' } }, h('span', { class: 'mono faint' }, e.codigo + ' '), (e.nome || '').slice(0, 42)),
+        ambs.map((a) => h('td', { class: 'c' }, h('input', { type: 'checkbox', 'aria-label': e.nome + ' em ' + a, checked: lst.includes(a), onchange: (ev) => { const L = r.matriz[e.codigo]; if (ev.target.checked) { if (!L.includes(a)) L.push(a); } else r.matriz[e.codigo] = L.filter((x) => x !== a); } })))));
+    }
+    page.append(h('section', { class: 'card flush' }, h('div', { class: 'card-h' }, h('h2', null, 'Onde cada etapa acontece'), h('span', { class: 'small faint' }, 'Cada marcação vira um serviço no painel e no lançamento')),
+      h('div', { class: 'tw', style: { maxHeight: '520px', overflow: 'auto' } }, h('table', { class: 't' }, h('thead', null, h('tr', null, h('th', null, 'Etapa'), ambs.map((a) => h('th', { class: 'c', style: { writingMode: ambs.length > 8 ? 'vertical-rl' : null, transform: ambs.length > 8 ? 'rotate(180deg)' : null, whiteSpace: 'nowrap' } }, a)))), mtb))));
+
+    if (problemas.length) page.append(h('div', { class: 'note bad' }, icon('alert'), h('div', null, h('b', null, 'Corrija antes de gerar:'), h('ul', { style: { margin: '6px 0 0', paddingLeft: '18px' } }, problemas.map((p) => h('li', null, p))))));
+    page.append(h('div', { class: 'row between' }, h('button', { class: 'btn ghost', type: 'button', onclick: () => { wz.passo = 2; C.render(); } }, icon('back'), 'Voltar'),
+      h('button', { class: 'btn primary lg', type: 'button', disabled: problemas.length > 0, onclick: () => gerar(wz) }, icon('check'), C.S.cfg ? 'Substituir o plano e atualizar o painel' : 'Gerar painel')));
+  }
+
+  function validarPlano(wz, fer) {
+    const r = wz.res, d = wz.dados, out = [];
+    const e1 = validarDados(d, true); if (e1) out.push(e1);
+    if (!r.etapas.length) out.push('Inclua ao menos uma etapa.');
+    const cods = new Set();
+    for (const e of r.etapas) {
+      const n = (e.codigo || '?') + ' ' + (e.nome || '');
+      if (!e.nome || !e.nome.trim()) out.push('Etapa ' + (e.codigo || '?') + ' sem nome.');
+      if (cods.has(e.codigo)) out.push('Código repetido: ' + e.codigo + '.'); cods.add(e.codigo);
+      if (!e.inicio || !e.termino) out.push(n + ': falta data de início ou término.');
+      else if (e.termino < e.inicio) out.push(n + ': término antes do início.');
+      else if (!Avanco.diasUteis(e.inicio, e.termino, fer).length) out.push(n + ': nenhum dia útil no período.');
+      if (d.inicio && e.inicio && e.inicio < d.inicio) out.push(n + ': começa antes do início da obra.');
+      if (d.termino && e.termino && e.termino > d.termino) out.push(n + ': termina depois da entrega da obra.');
+      if (r.peso === 'custo' && !(Number(e.custo) > 0)) out.push(n + ': sem custo (com peso por custo, ficaria com peso zero). Informe o custo ou use peso por dias úteis.');
+    }
+    return out.slice(0, 12);
+  }
+
+  async function gerar(wz) {
+    const S = C.S, db = K.cap.db, r = wz.res, d = wz.dados;
+    const fer = feriadosDe(d);
+    const du = (a, b) => Math.max(1, Avanco.diasUteis(a, b, fer).length);
+    if (S.medicoes.length) {
+      const ok = await K.confirmar('Substituir o plano', 'Esta obra já tem ' + S.medicoes.length + ' lançamento(s). Serviços com a mesma etapa e o mesmo ambiente mantêm o histórico; serviços removidos deixam de contar no avanço. Continuar?', 'Substituir');
+      if (!ok) return;
+    }
+    const somaC = r.etapas.reduce((s, e) => s + (Number(e.custo) || 0), 0), somaD = r.etapas.reduce((s, e) => s + du(e.inicio, e.termino), 0);
+    const ordemAmb = r.ambientes.map((a) => a.nome);
+    const docs = r.etapas.map((e, i) => {
+      const ambs = ordemAmb.filter((a) => (r.matriz[e.codigo] || []).includes(a));
+      const lista = ambs.length ? ambs : ['Geral'];
+      let itens = lista.map((a) => ({ ambiente: a, duracao: 1 }));
+      if (e.dist === 'sequencia' && itens.length > 1) {
+        const n = du(e.inicio, e.termino), eq = Math.max(1, e.equipes || 1);
+        const dur = Math.max(1, Math.floor((n * eq) / itens.length));
+        itens = Avanco.sequenciar(e.inicio, e.termino, itens.map((x) => Object.assign(x, { duracao: dur })), eq, fer);
+      } else itens = itens.map((x) => Object.assign(x, { inicio: e.inicio, termino: e.termino }));
+      const wE = r.peso === 'custo' ? (Number(e.custo) || 0) / (somaC || 1) : du(e.inicio, e.termino) / (somaD || 1);
+      const dus = itens.map((x) => du(x.inicio, x.termino)), sd = dus.reduce((a, b) => a + b, 0);
+      const usados = new Set();
+      const servicos = itens.map((x, k) => {
+        let id = e.codigo + '.' + K.slug(x.ambiente); while (usados.has(id)) id += 'x'; usados.add(id);
+        return { id, ambiente: x.ambiente, descricao: e.nome, grupo: e.grupo, inicio: x.inicio, termino: x.termino, peso: Math.round(wE * dus[k] / sd * 100 * 1e6) / 1e6 };
+      });
+      return { id: 'e-' + K.slug(e.codigo), body: { codigo: e.codigo, nome: e.nome, grupo: e.grupo, inicio: e.inicio, termino: e.termino, marco: !!e.marco, ordem: i, servicos } };
+    });
+    const cfg = Object.assign(dadosParaCfg(d), { inicio: d.inicio, termino: d.termino, peso: r.peso, ambientes: ordemAmb, grupos: P.GRUPOS, status: 'ativo', atualizado_em: new Date().toISOString(), versao_plano: ((S.cfg && S.cfg.versao_plano) || 0) + 1 });
+    const prog = K.modal({ title: 'Gerando o painel', body: h('div', { class: 'stack' }, h('div', { class: 'progress' }, h('i')), h('p', { class: 'small muted', id: 'gen-msg' }, 'Gravando o plano…')) });
+    try {
+      await db.doc('interno/acesso').set({ ok: true });
+      await db.doc('obra/config').set(cfg);
+      for (const [k, x] of docs.entries()) { await db.doc('etapas/' + x.id).set(x.body); const m = document.getElementById('gen-msg'); if (m) m.textContent = 'Etapa ' + (k + 1) + ' de ' + docs.length; }
+      const novos = new Set(docs.map((x) => x.id));
+      for (const e of S.etapas) if (!novos.has(e._id)) await db.doc('etapas/' + e._id).delete();
+      await db.doc('interno/fontes').set({ arquivos: r.fontes, analisado_em: new Date().toISOString() });
+      await db.doc('interno/custos').set({ etapas: r.etapas.map((e) => ({ codigo: e.codigo, nome: e.nome, custo: e.custo ?? null })), info: r.custosInfo || null, avisos: r.avisos.slice(0, 50) });
+      prog(); S.wz = null; K.toast('Painel gerado com ' + docs.reduce((s, x) => s + x.body.servicos.length, 0) + ' serviços.'); C.irPara('painel');
+    } catch (e) { prog(); K.toast(K.dbErro(e), 'bad'); }
+  }
+
+  window.ObraConfig = { render };
+})();
+
+</script>
+<script>
+/* Diário de Obra — um artifact por obra.
+   Papéis: construtora (editor: configura e lança), equipe (colaborador: lança e preenche o diário),
+   cliente (leitor: vê só o painel). Dados no banco do artifact; custos e diário em "interno" (cliente não lê). */
+(async function () {
+  'use strict';
+  const { h, icon } = K;
+  const S = { role: 'carregando', preview: false, cfg: null, etapas: [], medicoes: [], interno: {}, ref: K.today(), view: 'painel', uid: null, pend: new Map(), m: null, nomes: {} };
+  window.ObraState = S;
+  const app = document.getElementById('app');
+  const contentEl = () => document.getElementById('content');
+
+  // ------------------------------------------------------------- navegação
+  const VIEWS = {
+    painel: { nome: 'Painel', icone: 'painel', roles: ['admin', 'equipe', 'cliente'] },
+    cronograma: { nome: 'Cronograma', icone: 'cronograma', roles: ['admin', 'equipe'] },
+    lancar: { nome: 'Lançar avanço', icone: 'lancar', roles: ['admin', 'equipe'] },
+    diario: { nome: 'Diário de obra', icone: 'diario', roles: ['admin', 'equipe'] },
+    config: { nome: 'Configuração', icone: 'config', roles: ['admin'] },
+    compartilhar: { nome: 'Link do cliente', icone: 'share', roles: ['admin'] },
+  };
+  const papel = () => (S.preview ? 'cliente' : S.role);
+  const pode = (v) => VIEWS[v] && VIEWS[v].roles.includes(papel());
+  function irPara(v) { if (!pode(v)) v = 'painel'; S.view = v; try { if (location.hash !== '#' + v) history.replaceState(null, '', '#' + v); } catch (e) { /* sem hash */ } app.classList.remove('menu-open'); render(); }
+  window.addEventListener('hashchange', () => { const v = location.hash.slice(1); if (VIEWS[v] && v !== S.view) irPara(v); });
+
+  function shell() {
+    const nav = h('nav', { class: 'stack', style: { gap: '2px' }, 'aria-label': 'Seções' });
+    for (const [k, v] of Object.entries(VIEWS)) if (pode(k)) nav.append(h('button', { class: 'nav', type: 'button', 'aria-current': S.view === k ? 'page' : null, onclick: () => irPara(k) }, icon(v.icone), v.nome));
+    const papelTxt = { admin: 'Construtora · edição', equipe: 'Equipe de obra', cliente: 'Acompanhamento do cliente', carregando: 'Carregando…' }[papel()] || '';
+    const side = h('aside', { class: 'side' },
+      h('div', { class: 'brand' }, h('span', { class: 'brand-mark' }, 'K'), h('div', null, 'Diário de Obra', h('small', null, S.cfg ? S.cfg.nome : 'Obra sem configuração'))),
+      nav,
+      S.role === 'admin' ? h('div', { class: 'nav-sec' }, 'Visualização') : '',
+      S.role === 'admin' ? h('button', { class: 'nav', type: 'button', 'aria-pressed': S.preview ? 'true' : 'false', onclick: () => { S.preview = !S.preview; irPara('painel'); } }, icon('eye'), S.preview ? 'Sair da visão do cliente' : 'Ver como o cliente') : '',
+      h('div', { class: 'side-foot' }, h('span', { class: 'pill plain' }, papelTxt)));
+    const top = h('header', { class: 'top' },
+      h('button', { class: 'btn ghost icon-btn menu-btn', type: 'button', 'aria-label': 'Menu', onclick: () => app.classList.toggle('menu-open') }, icon('menu')),
+      h('div', { class: 'crumbs' }, h('span', { class: 'faint' }, S.cfg ? S.cfg.codigo || 'Obra' : 'Obra'), h('span', { class: 'sep' }, '/'), h('span', null, VIEWS[S.view].nome)),
+      h('div', { class: 'grow' }),
+      S.preview ? h('span', { class: 'pill gold' }, 'Visão do cliente') : '');
+    const main = h('main', { class: 'main' }, top, h('div', { class: 'content', id: 'content' }));
+    app.replaceChildren(side, main);
+  }
+
+  // ------------------------------------------------------------- modelo
+  function recalcular() {
+    S.m = null;
+    if (!S.cfg || !S.etapas.length) return;
+    const servicos = [];
+    for (const e of S.etapas) for (const s of e.servicos || []) servicos.push(Object.assign({}, s, { etapa: e.codigo, etapa_nome: e.nome, grupo: s.grupo || e.grupo || 'Outros' }));
+    if (!servicos.length) return;
+    const fimFer = String(+S.cfg.termino.slice(0, 4) + 3) + '-12-31';
+    const feriados = Avanco.feriadosPeriodo(S.cfg.inicio, fimFer, S.cfg.opcoes || {}, S.cfg.feriados_municipais || []);
+    S.feriados = feriados;
+    S.m = Avanco.criar({ inicio: S.cfg.inicio, termino: S.cfg.termino, feriados, servicos, medicoes: S.medicoes, limiares: S.cfg.limiares });
+  }
+
+  // ------------------------------------------------------------- render
+  let raf = 0;
+  // render(): ação do próprio usuário, redesenha sempre. renderDados(): chegou dado do banco
+  // (talvez de outro usuário) e não pode apagar o que alguém está digitando num formulário.
+  let forcar = false;
+  function render() { forcar = true; cancelAnimationFrame(raf); raf = requestAnimationFrame(renderNow); }
+  function renderDados() { cancelAnimationFrame(raf); raf = requestAnimationFrame(renderNow); }
+  function renderNow() {
+    const el = contentEl();
+    const ativo = document.activeElement;
+    const f = forcar; forcar = false;
+    if (!f && el && ativo && el.contains(ativo) && /INPUT|TEXTAREA|SELECT/.test(ativo.tagName) && S.view !== 'painel') { S.sujo = true; return; }
+    shell();
+    const c = contentEl();
+    const fn = { painel: vPainel, cronograma: vCronograma, lancar: vLancar, diario: vDiario, config: vConfig, compartilhar: vCompartilhar }[S.view];
+    try { fn(c); } catch (err) { console.error(err); c.replaceChildren(h('div', { class: 'page' }, h('div', { class: 'note bad' }, icon('alert'), 'Erro ao montar esta tela: ' + (err && err.message)))); }
+  }
+  document.addEventListener('focusout', () => { if (S.sujo) { S.sujo = false; setTimeout(renderDados, 50); } });
+  let rz = 0; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (S.view === 'painel') render(); }, 200); });
+
+  // ============================================================== PAINEL
+  function vPainel(c) {
+    const page = h('div', { class: 'page' }); c.append(page);
+    if (!S.cfg || !S.m) {
+      page.append(h('div', { class: 'empty', style: { marginTop: '8vh' } }, icon('obra'),
+        h('h3', null, S.role === 'carregando' ? 'Carregando a obra…' : 'Painel em preparação'),
+        h('p', null, papel() === 'admin' ? 'Envie o cronograma, a planilha de custos e os projetos para gerar o painel desta obra.' : 'A construtora ainda está configurando o acompanhamento desta obra.'),
+        papel() === 'admin' ? h('button', { class: 'btn primary', type: 'button', onclick: () => irPara('config') }, icon('spark'), 'Configurar a obra') : ''));
+      return;
+    }
+    const cfg = S.cfg, st = S.m.estado(S.ref);
+    const atrasoTxt = st.atrasoDias == null ? null : (st.atrasoDias <= -0.5 ? Math.round(-st.atrasoDias) + ' dias úteis de atraso' : st.atrasoDias >= 0.5 ? Math.round(st.atrasoDias) + ' dias úteis adiantada' : 'no ritmo previsto');
+    page.append(
+      h('header', { class: 'stack', id: 'cabecalho' },
+        h('div', { class: 'row between' }, h('h1', null, cfg.nome), K.pill(st.situacao)),
+        h('p', { class: 'muted small' }, [cfg.cliente, cfg.endereco, 'Período ' + K.br(cfg.inicio) + ' a ' + K.br(cfg.termino) + ' (' + st.diasTotal + ' dias úteis)'].filter(Boolean).join(' · ')),
+        h('p', { style: { maxWidth: '78ch', fontSize: '14px' } },
+          !st.iniciada ? 'A obra começa em ' + K.br(cfg.inicio) + '. Abaixo estão o plano e os primeiros serviços programados.'
+            : ['Em ' + K.br(st.ref) + ', a obra tem ', h('b', null, K.pct(st.executado)), ' executado, contra ', h('b', null, K.pct(st.previsto)), ' previsto para a data (', K.pp(st.desvio), ').',
+              atrasoTxt ? ' Em prazo, isso equivale a ' + atrasoTxt + (st.terminoProjetado && st.terminoProjetado !== cfg.termino ? '; mantido o ritmo atual, o término projetado é ' + K.br(st.terminoProjetado) + ' (contrato: ' + K.br(cfg.termino) + ').' : '.') : ''])),
+      h('div', { class: 'row', id: 'data-ref' },
+        h('label', { for: 'ref', class: 'small muted' }, 'Data da medição'),
+        h('input', { type: 'date', id: 'ref', class: 'input', style: { width: '160px' }, value: S.ref, onchange: (e) => { if (e.target.value) { S.ref = e.target.value; render(); } } }),
+        h('button', { class: 'btn', type: 'button', onclick: () => { S.ref = K.today(); render(); } }, 'Hoje'),
+        h('span', { class: 'small faint' }, st.ultimaMedicao ? 'Último lançamento de campo: ' + K.br(st.ultimaMedicao) : 'Ainda sem lançamentos de campo')),
+      h('section', { class: 'grid k', id: 'indicadores' },
+        kpi('Previsto até a data', K.pct(st.previsto), 'do total da obra'),
+        kpi('Executado', K.pct(st.executado), 'lançado em campo'),
+        kpi('Desvio', K.pp(st.desvio), 'executado − previsto', st.desvio < (cfg.limiares || {}).atencao ? 'var(--bad)' : st.desvio >= 0 ? 'var(--ok)' : null),
+        kpi('Prazo', st.atrasoDias == null ? '—' : (st.atrasoDias <= -0.5 ? '−' + Math.round(-st.atrasoDias) + ' du' : st.atrasoDias >= 0.5 ? '+' + Math.round(st.atrasoDias) + ' du' : 'No ritmo'), 'dias úteis (Earned Schedule)'),
+        kpi('Término projetado', st.terminoProjetado ? K.br(st.terminoProjetado) : K.br(cfg.termino), st.terminoProjetado ? 'no ritmo atual' : 'contratual'),
+        kpi('Dias úteis', st.diasDecorridos + ' / ' + st.diasTotal, 'decorridos')),
+      h('section', { class: 'grid two', id: 'visao-geral' },
+        h('div', { class: 'card', id: 'velocimetro' }, h('h2', null, 'Velocímetro'), h('div', { class: 'chart', id: 'g-gauge' }),
+          h('div', { class: 'legend' }, h('span', null, h('i', { class: 'sw', style: { background: 'var(--gold-2)' } }), 'Executado (ponteiro)'), h('span', null, h('i', { class: 'sw', style: { background: 'var(--fg)', width: '3px', height: '11px' } }), 'Previsto para a data'))),
+        h('div', { class: 'card', id: 'curva-s' }, h('h2', null, 'Curva S — previsto x executado'), h('div', { class: 'chart', id: 'g-curva' }),
+          h('div', { class: 'legend' }, h('span', null, h('i', { class: 'sw', style: { background: 'var(--fg-3)' } }), 'Previsto'), h('span', null, h('i', { class: 'sw', style: { background: 'var(--gold-2)' } }), 'Executado')))),
+      tabelaEtapas(st), tabelaAtrasados(st), tabelaAmbientes(st),
+      h('section', { class: 'grid two', id: 'planejamento' }, tabelaMarcos(st), tabelaProximos()),
+      h('details', { class: 'card small muted', id: 'como-calcula' }, h('summary', { style: { cursor: 'pointer', color: 'var(--fg)' } }, 'Como o avanço é calculado'),
+        h('div', { class: 'stack', style: { marginTop: '10px', maxWidth: '80ch' } },
+          h('p', null, 'Cada etapa do cronograma foi aberta em serviços por ambiente. O peso de cada serviço vem ' + ({ custo: 'do custo orçado da etapa', duracao: 'da duração em dias úteis da etapa', manual: 'do plano detalhado da obra' }[cfg.peso] || 'do plano') + ' e, dentro da etapa, dos dias úteis de cada serviço.'),
+          h('p', null, 'Previsto: cada serviço avança por igual nos seus dias úteis (segunda a sexta, sem feriados nacionais e municipais). Executado: último percentual acumulado lançado em campo até a data. Desvio = executado − previsto, em pontos percentuais. Situação: em dia até ' + K.num((cfg.limiares || {}).ok ?? -2, 0) + ' p.p., atenção até ' + K.num((cfg.limiares || {}).atencao ?? -5, 0) + ' p.p., atrasada abaixo disso.'),
+          h('p', null, 'Prazo em dias úteis pelo método Earned Schedule (ISO 21508:2018; ANSI/PMI 19-006-2019): a data em que o previsto alcança o executado de hoje, comparada com hoje. O término projetado divide a duração planejada pelo índice de desempenho de prazo SPI(t).'))));
+    requestAnimationFrame(() => { desenharGauge(document.getElementById('g-gauge'), st); desenharCurva(document.getElementById('g-curva'), st); });
+  }
+  const kpi = (lab, val, cap, cor) => h('div', { class: 'card kpi' }, h('span', { class: 'lab' }, lab), h('span', { class: 'val', style: cor ? { color: cor } : null }, val), h('span', { class: 'cap' }, cap));
+  const barra = (e, p) => { const b = h('div', { class: 'bar' }, h('i', { style: { width: Math.max(0, Math.min(100, e)) + '%' } })); if (p != null) b.append(h('b', { style: { left: 'calc(' + Math.max(0, Math.min(100, p)) + '% - 1px)' } })); return b; };
+  const cellPct = (v) => (v == null ? h('span', { class: 'faint' }, '—') : h('span', { class: 'cellp ' + (v >= 99.95 ? 'done' : v > 0.04 ? 'part' : 'zero') }, K.pct(v, 0)));
+
+  function tabelaEtapas(st) {
+    const g = S.m.agrupar(st.linhas, 'etapa', S.etapas.map((e) => e.codigo));
+    const nome = Object.fromEntries(S.etapas.map((e) => [e.codigo, e.nome]));
+    const tb = h('tbody');
+    for (const e of g) tb.append(h('tr', null,
+      h('td', { class: 'w' }, h('span', { class: 'mono faint' }, e.chave + ' '), nome[e.chave] || e.chave, barra(e.executado, e.previsto)),
+      h('td', null, K.dm(e.inicio)), h('td', null, K.dm(e.termino)), h('td', { class: 'n' }, K.pct(e.peso)),
+      h('td', { class: 'n' }, K.pct(e.previsto)), h('td', { class: 'n', style: { fontWeight: 600 } }, K.pct(e.executado)),
+      h('td', { class: 'n', style: e.desvio < (S.cfg.limiares || {}).atencao ? { color: 'var(--bad)' } : null }, K.num(e.desvio)), h('td', null, K.pill(e.situacao))));
+    tb.append(h('tr', { class: 'total' }, h('td', null, 'Total da obra'), h('td', null, K.dm(S.cfg.inicio)), h('td', null, K.dm(S.cfg.termino)), h('td', { class: 'n' }, '100%'),
+      h('td', { class: 'n' }, K.pct(st.previsto)), h('td', { class: 'n' }, K.pct(st.executado)), h('td', { class: 'n' }, K.num(st.desvio)), h('td', null, K.pill(st.situacao))));
+    return h('section', { class: 'card flush', id: 'etapas' }, h('div', { class: 'card-h' }, h('h2', null, 'Avanço por etapa')),
+      h('div', { class: 'tw' }, h('table', { class: 't' }, h('thead', null, h('tr', null, ['Etapa', 'Início', 'Término', 'Peso', 'Previsto', 'Executado', 'Desvio', 'Situação'].map((t, i) => h('th', { class: i >= 3 && i <= 6 ? 'n' : null }, t)))), tb)));
+  }
+  function tabelaAtrasados(st) {
+    const rs = st.linhas.filter((r) => r.exec_f + 1e-4 < r.prev_f).sort((a, b) => a.desvio - b.desvio);
+    const tb = h('tbody');
+    if (!rs.length) tb.append(h('tr', null, h('td', { colspan: 7, class: 'faint' }, st.iniciada ? 'Nenhum serviço abaixo do previsto nesta data.' : 'A obra ainda não começou.')));
+    for (const r of rs.slice(0, 60)) tb.append(h('tr', null, h('td', null, r.ambiente), h('td', { class: 'w' }, r.descricao), h('td', null, K.br(r.termino)),
+      h('td', { class: 'n' }, K.pct(r.previsto, 0)), h('td', { class: 'n' }, K.pct(r.executado, 0)), h('td', { class: 'n', style: { color: 'var(--bad)' } }, K.num(r.desvio, 0)), h('td', null, K.pill(r.situacao))));
+    if (rs.length > 60) tb.append(h('tr', null, h('td', { colspan: 7, class: 'faint' }, 'E mais ' + (rs.length - 60) + ' serviços com pequeno desvio.')));
+    return h('section', { class: 'card flush', id: 'atrasados' }, h('div', { class: 'card-h' }, h('h2', null, 'O que deveria estar feito e não está'), h('span', { class: 'small faint' }, rs.length + ' serviços')),
+      h('div', { class: 'tw' }, h('table', { class: 't' }, h('thead', null, h('tr', null, ['Ambiente', 'Serviço', 'Término previsto', 'Previsto', 'Executado', 'Desvio', 'Situação'].map((t, i) => h('th', { class: i >= 3 && i <= 5 ? 'n' : null }, t)))), tb)));
+  }
+  function tabelaAmbientes(st) {
+    const grupos = []; for (const e of S.etapas) for (const s of e.servicos || []) { const g = s.grupo || e.grupo || 'Outros'; if (!grupos.includes(g)) grupos.push(g); }
+    const ordemG = (S.cfg.grupos || []).filter((g) => grupos.includes(g)).concat(grupos.filter((g) => !(S.cfg.grupos || []).includes(g)));
+    const ambs = S.m.agrupar(st.linhas, 'ambiente', S.cfg.ambientes || []);
+    const tb = h('tbody');
+    for (const a of ambs) {
+      const tr = h('tr', null, h('td', { style: { whiteSpace: 'nowrap' } }, a.chave));
+      for (const g of ordemG) {
+        const cs = a.linhas.filter((r) => r.grupo === g);
+        if (!cs.length) { tr.append(h('td', { class: 'c' }, cellPct(null))); continue; }
+        const w = cs.reduce((s, r) => s + r.w, 0) || 1;
+        tr.append(h('td', { class: 'c' }, cellPct(cs.reduce((s, r) => s + r.w * r.exec_f, 0) / w * 100)));
+      }
+      tr.append(h('td', { class: 'n' }, K.pct(a.previsto, 0)), h('td', { class: 'n', style: { fontWeight: 600 } }, K.pct(a.executado, 0)), h('td', null, K.pill(a.situacao)));
+      tb.append(tr);
+    }
+    return h('section', { class: 'card flush', id: 'ambientes' }, h('div', { class: 'card-h' }, h('h2', null, 'Avanço por ambiente'), h('span', { class: 'small faint' }, '“—” = serviço que não existe no ambiente')),
+      h('div', { class: 'tw' }, h('table', { class: 't' }, h('thead', null, h('tr', null, h('th', null, 'Ambiente'), ordemG.map((g) => h('th', { class: 'c' }, g)), h('th', { class: 'n' }, 'Previsto'), h('th', { class: 'n' }, 'Executado'), h('th', null, 'Situação'))), tb)));
+  }
+  function tabelaMarcos(st) {
+    const curva = S.m.curva(st.ref);
+    const porData = Object.fromEntries(curva.map((p) => [p.data, p]));
+    const valorEm = (d) => { let k = S.m.ate(d); return curva[Math.max(0, Math.min(curva.length, k) - 1)]; };
+    const lista = [{ data: S.cfg.inicio, nome: 'Início da obra' }].concat(S.etapas.filter((e) => e.marco).map((e) => ({ data: (e.servicos || []).reduce((a, s) => (s.termino > a ? s.termino : a), e.termino || ''), nome: 'Fim: ' + e.nome })),
+      (S.cfg.marcos || []).map((m) => ({ data: m.data, nome: m.nome })), [{ data: S.cfg.termino, nome: 'Entrega da obra' }])
+      .filter((m) => m.data).sort((a, b) => (a.data < b.data ? -1 : 1));
+    const tb = h('tbody');
+    for (const m of lista) {
+      const p = porData[m.data] || valorEm(m.data) || {};
+      const ex = m.data <= st.ref && p.executado != null ? p.executado : null;
+      tb.append(h('tr', null, h('td', null, K.br(m.data)), h('td', null, m.nome), h('td', { class: 'n' }, K.pct(p.previsto)), h('td', { class: 'n' }, ex == null ? '—' : K.pct(ex)), h('td', { class: 'n' }, ex == null ? '—' : K.num(ex - p.previsto))));
+    }
+    return h('div', { class: 'card flush', id: 'marcos' }, h('div', { class: 'card-h' }, h('h2', null, 'Marcos')),
+      h('div', { class: 'tw' }, h('table', { class: 't' }, h('thead', null, h('tr', null, ['Data', 'Marco', 'Previsto', 'Executado', 'Desvio'].map((t, i) => h('th', { class: i >= 2 ? 'n' : null }, t)))), tb)));
+  }
+  function tabelaProximos() {
+    const p = S.m.proximos(S.ref, 10);
+    const tb = h('tbody');
+    if (!p.linhas.length) tb.append(h('tr', null, h('td', { colspan: 5, class: 'faint' }, 'Nenhum serviço programado para os próximos 10 dias úteis.')));
+    for (const r of p.linhas.slice(0, 40)) tb.append(h('tr', null, h('td', null, r.ambiente), h('td', { class: 'w' }, r.descricao), h('td', null, K.dm(r.inicio)), h('td', null, K.dm(r.termino)), h('td', { class: 'n' }, K.pct(r.executado, 0))));
+    return h('div', { class: 'card flush', id: 'proximos' }, h('div', { class: 'card-h' }, h('h2', null, 'Próximos 10 dias úteis'), h('span', { class: 'small faint' }, p.de ? K.dm(p.de) + ' a ' + K.dm(p.ate) : '')),
+      h('div', { class: 'tw', style: { maxHeight: '420px', overflowY: 'auto' } }, h('table', { class: 't' }, h('thead', null, h('tr', null, ['Ambiente', 'Serviço', 'Início', 'Término', 'Executado'].map((t, i) => h('th', { class: i === 4 ? 'n' : null }, t)))), tb)));
+  }
+
+  // ------------------------------------------------------------- gráficos
+  function desenharGauge(el, st) {
+    if (!el || !window.d3) { if (el) el.textContent = 'Gráfico indisponível (biblioteca não carregou).'; return; }
+    el.replaceChildren();
+    const W = Math.max(260, Math.min(420, el.clientWidth || 320)), pad = 30, R = W / 2 - pad, th = Math.round(R * 0.2), cy = R + 24, H = Math.round(cy + 70);
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').style('max-width', W + 'px').style('margin', '0 auto')
+      .attr('aria-label', 'Velocímetro: executado ' + K.pct(st.executado) + '; previsto ' + K.pct(st.previsto));
+    const ang = (v) => (-90 + 180 * Math.max(0, Math.min(100, v)) / 100) * Math.PI / 180;
+    const pt = (v, rad) => { const a = ang(v) - Math.PI / 2; return [Math.cos(a) * rad, Math.sin(a) * rad]; };
+    const arc = d3.arc().innerRadius(R - th).outerRadius(R).cornerRadius(2);
+    const g = svg.append('g').attr('transform', `translate(${W / 2},${cy})`);
+    g.append('path').attr('d', arc({ startAngle: ang(0), endAngle: ang(100) })).style('fill', 'var(--line)');
+    if (st.executado > 0) g.append('path').attr('d', arc({ startAngle: ang(0), endAngle: ang(st.executado) })).style('fill', 'var(--gold)');
+    for (const v of [25, 50, 75]) { const [tx, ty] = pt(v, R + 16); g.append('text').attr('x', tx).attr('y', ty + 4).attr('text-anchor', 'middle').text(v + '%'); }
+    g.append('text').attr('x', -(R - th / 2)).attr('y', 16).attr('text-anchor', 'middle').text('0%');
+    g.append('text').attr('x', R - th / 2).attr('y', 16).attr('text-anchor', 'middle').text('100%');
+    const [p1x, p1y] = pt(st.previsto, R - th - 5), [p2x, p2y] = pt(st.previsto, R + 5);
+    g.append('line').attr('x1', p1x).attr('y1', p1y).attr('x2', p2x).attr('y2', p2y).style('stroke', 'var(--fg)').style('stroke-width', 3).style('stroke-linecap', 'round');
+    const [nx, ny] = pt(st.executado, R - th - 10);
+    g.append('line').attr('x1', 0).attr('y1', 0).attr('x2', nx).attr('y2', ny).style('stroke', 'var(--fg)').style('stroke-width', 4).style('stroke-linecap', 'round');
+    g.append('circle').attr('r', 8).style('fill', 'var(--fg)'); g.append('circle').attr('r', 3).style('fill', 'var(--gold)');
+    g.append('text').attr('y', 44).attr('text-anchor', 'middle').style('font-size', Math.round(W * 0.09) + 'px').style('font-weight', 600).style('fill', 'var(--fg)').text(K.pct(st.executado));
+    g.append('text').attr('y', 62).attr('text-anchor', 'middle').text('executado · previsto ' + K.pct(st.previsto));
+  }
+  function desenharCurva(el, st) {
+    if (!el || !window.d3) return;
+    el.replaceChildren();
+    const rows = S.m.curva(st.ref).map((r) => Object.assign({}, r, { t: new Date(r.data + 'T12:00:00Z') }));
+    if (!rows.length) return;
+    const W = Math.max(300, el.clientWidth || 600), H = Math.max(230, Math.min(330, Math.round(W * 0.45)));
+    const m = { t: 14, r: 14, b: 28, l: 40 };
+    const x = d3.scaleUtc().domain(d3.extent(rows, (r) => r.t)).range([m.l, W - m.r]);
+    const y = d3.scaleLinear().domain([0, 100]).range([H - m.b, m.t]);
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', 'Curva S do avanço acumulado previsto e executado');
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat((v) => v + '%'))
+      .call((g) => g.select('.domain').remove()).call((g) => g.selectAll('line').style('stroke', 'var(--line)'));
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(3, Math.min(8, Math.floor((W - m.l - m.r) / 80)))).tickFormat(d3.utcFormat('%d/%m')))
+      .call((g) => g.selectAll('line,path').style('stroke', 'var(--line-2)'));
+    const fim = new Date(S.cfg.termino + 'T12:00:00Z');
+    if (fim <= x.domain()[1]) { svg.append('line').attr('x1', x(fim)).attr('x2', x(fim)).attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--fg-3)').style('stroke-dasharray', '2 3'); svg.append('text').attr('x', x(fim) - 4).attr('y', H - m.b - 6).attr('text-anchor', 'end').text('entrega ' + K.dm(S.cfg.termino)); }
+    const ln = d3.line().x((r) => x(r.t)).y((r) => y(r.v));
+    svg.append('path').attr('d', ln(rows.map((r) => ({ t: r.t, v: r.previsto })))).style('fill', 'none').style('stroke', 'var(--fg-3)').style('stroke-width', 2).style('stroke-dasharray', '6 4');
+    const ex = rows.filter((r) => r.executado != null);
+    if (ex.length) {
+      svg.append('path').attr('d', d3.area().x((r) => x(r.t)).y0(H - m.b).y1((r) => y(r.executado))(ex)).style('fill', 'var(--gold)').style('opacity', 0.16);
+      svg.append('path').attr('d', ln(ex.map((r) => ({ t: r.t, v: r.executado })))).style('fill', 'none').style('stroke', 'var(--gold-2)').style('stroke-width', 2.5);
+      const last = ex[ex.length - 1];
+      svg.append('circle').attr('cx', x(last.t)).attr('cy', y(last.executado)).attr('r', 4.5).style('fill', 'var(--gold)').style('stroke', 'var(--gold-2)').style('stroke-width', 2);
+    }
+    const tip = h('div', { class: 'tip', hidden: true }); el.append(tip);
+    const dot = svg.append('circle').attr('r', 4).style('fill', 'var(--fg)').style('display', 'none');
+    const bis = d3.bisector((r) => r.t).center;
+    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).style('fill', 'transparent')
+      .on('pointermove', (ev) => {
+        const [px] = d3.pointer(ev); const r = rows[bis(rows, x.invert(px))]; if (!r) return;
+        dot.style('display', null).attr('cx', x(r.t)).attr('cy', y(r.executado ?? r.previsto));
+        tip.replaceChildren(h('div', null, h('b', null, K.br(r.data))), h('div', null, 'Previsto: ' + K.pct(r.previsto)), h('div', null, 'Executado: ' + (r.executado == null ? '—' : K.pct(r.executado))));
+        tip.hidden = false; const sx = el.clientWidth / W; tip.style.left = Math.min(el.clientWidth - 140, Math.max(0, x(r.t) * sx + 10)) + 'px'; tip.style.top = '6px';
+      }).on('pointerleave', () => { tip.hidden = true; dot.style('display', 'none'); });
+  }
+
+  // ============================================================ CRONOGRAMA
+  function vCronograma(c) {
+    const page = h('div', { class: 'page' }); c.append(page);
+    if (!S.m) { page.append(h('div', { class: 'empty' }, h('h3', null, 'Sem plano ainda'), h('p', null, 'Configure a obra para ver o cronograma por etapa e ambiente.'))); return; }
+    const st = S.m.estado(S.ref);
+    const porId = Object.fromEntries(st.linhas.map((r) => [r.id, r]));
+    page.append(h('div', { class: 'row between' }, h('h1', null, 'Cronograma'), h('span', { class: 'small faint' }, S.etapas.length + ' etapas · ' + st.linhas.length + ' serviços · referência ' + K.br(S.ref))));
+    for (const e of S.etapas) {
+      const ss = (e.servicos || []).map((s) => porId[s.id]).filter(Boolean);
+      const g = S.m.agrupar(ss, 'etapa')[0];
+      const det = h('details', { class: 'card flush' });
+      det.append(h('summary', { class: 'card-h', style: { cursor: 'pointer', listStyle: 'none' } },
+        h('div', { class: 'row', style: { minWidth: 0, flex: 1 } }, K.statusIcon(g && g.executado >= 99.95 ? 'done' : g && g.executado > 0 ? 'half' : 'dash', g && g.executado >= 99.95 ? 'var(--ok)' : 'var(--gold-2)'),
+          h('span', { class: 'mono faint' }, e.codigo), h('strong', { style: { minWidth: 0 } }, e.nome), h('span', { class: 'tag' }, e.grupo || '—')),
+        h('div', { class: 'row small muted' }, K.dm(g ? g.inicio : e.inicio) + ' → ' + K.dm(g ? g.termino : e.termino), h('span', null, 'peso ' + K.pct(g ? g.peso : 0)), g ? K.pill(g.situacao) : '')));
+      const tb = h('tbody');
+      for (const r of ss) tb.append(h('tr', null, h('td', null, r.ambiente), h('td', { class: 'w' }, r.descricao), h('td', null, K.dm(r.inicio) + ' → ' + K.dm(r.termino)), h('td', { class: 'n' }, K.pct(r.w * 100, 2)), h('td', { class: 'n' }, K.pct(r.previsto, 0)), h('td', { class: 'n' }, K.pct(r.executado, 0), barra(r.executado, r.previsto))));
+      det.append(h('div', { class: 'tw' }, h('table', { class: 't' }, h('thead', null, h('tr', null, ['Ambiente', 'Serviço', 'Período', 'Peso', 'Previsto', 'Executado'].map((t, i) => h('th', { class: i >= 3 ? 'n' : null }, t)))), tb)));
+      page.append(det);
+    }
+  }
+
+  // ============================================================ LANÇAR
+  S.lf = { data: K.today(), etapa: '', amb: '', mostrar: 'previstos', msg: '' };
+  function ultimoPct(id, d) { let best = null; for (const m of S.medicoes) { if (!m.valores || !(id in m.valores) || String(m.data) > d) continue; const k = String(m.data) + '|' + String(m.criado_em || ''); if (!best || k > best.k) best = { k, pct: Number(m.valores[id]) }; } return best ? best.pct : 0; }
+  function vLancar(c) {
+    const page = h('div', { class: 'page' }); c.append(page);
+    if (!S.m) { page.append(h('div', { class: 'empty' }, h('h3', null, 'Sem plano ainda'), h('p', null, 'Configure a obra antes de lançar avanço.'))); return; }
+    const f = S.lf;
+    const ambs = [...new Set(S.m.servicos.map((s) => s.ambiente))];
+    page.append(h('div', { class: 'row between' }, h('h1', null, 'Lançar avanço'), h('span', { class: 'small faint' }, 'Percentual acumulado executado de cada serviço (0 a 100)')),
+      h('div', { class: 'card' }, h('div', { class: 'form' },
+        h('label', { class: 'field' }, h('span', null, 'Data do lançamento'), h('input', { class: 'input', type: 'date', id: 'l-data', value: f.data, onchange: (e) => { f.data = e.target.value || K.today(); S.pend.clear(); render(); } })),
+        h('label', { class: 'field' }, h('span', null, 'Etapa'), sel('l-etapa', [['', 'Todas as etapas']].concat(S.etapas.map((e) => [e.codigo, e.codigo + ' ' + e.nome])), f.etapa, (v) => { f.etapa = v; render(); })),
+        h('label', { class: 'field' }, h('span', null, 'Ambiente'), sel('l-amb', [['', 'Todos os ambientes']].concat(ambs.map((a) => [a, a])), f.amb, (v) => { f.amb = v; render(); })),
+        h('label', { class: 'field' }, h('span', null, 'Mostrar'), sel('l-mostrar', [['previstos', 'Previstos até a data e não concluídos'], ['todos', 'Todos os serviços']], f.mostrar, (v) => { f.mostrar = v; render(); })))));
+    const lista = h('div', { class: 'card flush' });
+    const tb = h('tbody'); let n = 0;
+    for (const s of S.m.servicos) {
+      if (f.etapa && s.etapa !== f.etapa) continue;
+      if (f.amb && s.ambiente !== f.amb) continue;
+      const cur = ultimoPct(s.id, f.data);
+      if (f.mostrar === 'previstos' && !S.pend.has(s.id) && (s.inicio > f.data || cur >= 100)) continue;
+      n++;
+      const box = h('input', { class: 'input', type: 'number', min: 0, max: 100, step: 5, id: 'v-' + s.id, inputmode: 'numeric', 'aria-label': 'Novo percentual de ' + s.descricao + ' em ' + s.ambiente, style: { width: '76px', textAlign: 'right' }, value: S.pend.has(s.id) ? S.pend.get(s.id) : cur });
+      const marca = () => { const v = Number(box.value); if (box.value !== '' && v >= 0 && v <= 100 && v !== cur) { S.pend.set(s.id, v); box.style.borderColor = 'var(--gold-2)'; box.style.background = 'var(--gold-soft)'; } else { S.pend.delete(s.id); box.style.borderColor = ''; box.style.background = ''; } barraSalvar(); };
+      box.addEventListener('input', marca);
+      if (S.pend.has(s.id)) { box.style.borderColor = 'var(--gold-2)'; box.style.background = 'var(--gold-soft)'; }
+      const chips = h('div', { class: 'row', style: { gap: '4px', flexWrap: 'nowrap' } }, [25, 50, 75, 100].map((v) => h('button', { class: 'btn sm', type: 'button', onclick: () => { box.value = v; marca(); } }, v + '%')));
+      tb.append(h('tr', null, h('td', null, h('div', null, s.ambiente), h('div', { class: 'small faint mono' }, s.etapa)), h('td', { class: 'w' }, s.descricao, h('div', { class: 'small faint' }, K.dm(s.inicio) + ' a ' + K.dm(s.termino))),
+        h('td', { class: 'n' }, K.pct(cur, 0)), h('td', { class: 'n' }, box), h('td', null, chips)));
+    }
+    if (!n) tb.append(h('tr', null, h('td', { colspan: 5, class: 'faint' }, 'Nenhum serviço previsto até esta data com estes filtros. Escolha “Todos os serviços” para ver a lista completa.')));
+    lista.append(h('div', { class: 'tw' }, h('table', { class: 't' }, h('thead', null, h('tr', null, h('th', null, 'Ambiente'), h('th', null, 'Serviço'), h('th', { class: 'n' }, 'Atual'), h('th', { class: 'n' }, 'Novo %'), h('th', null, 'Atalhos'))), tb)));
+    page.append(lista, h('div', { id: 'barra-salvar' }), historico());
+    barraSalvar();
+  }
+  function barraSalvar() {
+    const el = document.getElementById('barra-salvar'); if (!el) return;
+    el.replaceChildren(h('div', { class: 'card row between', style: { position: 'sticky', bottom: '12px', boxShadow: 'var(--shadow-pop)' } },
+      h('span', { class: 'muted' }, S.lf.msg || (S.pend.size ? S.pend.size + ' serviço(s) alterado(s) em ' + K.br(S.lf.data) : 'Altere o percentual dos serviços e salve.')),
+      h('button', { class: 'btn primary', type: 'button', id: 'l-save', disabled: !S.pend.size, onclick: salvarLancamentos }, icon('check'), 'Salvar lançamentos')));
+  }
+  async function salvarLancamentos() {
+    const d = S.lf.data; if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !S.pend.size) return;
+    if (d > K.today()) { const ok = await K.confirmar('Data no futuro', 'A data do lançamento (' + K.br(d) + ') é posterior a hoje. Salvar mesmo assim?', 'Salvar'); if (!ok) return; }
+    const valores = Object.fromEntries(S.pend);
+    try {
+      await K.cap.db.collection('medicoes').add({ data: d, criado_em: new Date().toISOString(), autor: S.uid, valores });
+      S.lf.msg = Object.keys(valores).length + ' lançamento(s) salvo(s) em ' + K.br(d) + '.'; S.pend.clear(); K.toast(S.lf.msg);
+      setTimeout(() => { S.lf.msg = ''; }, 4000);
+    } catch (e) { K.toast(K.dbErro(e), 'bad'); }
+    render();
+  }
+  function historico() {
+    const rows = [...S.medicoes].sort((a, b) => (String(b.criado_em) > String(a.criado_em) ? 1 : -1)).slice(0, 25);
+    const tb = h('tbody');
+    if (!rows.length) tb.append(h('tr', null, h('td', { colspan: 5, class: 'faint' }, 'Nenhum lançamento ainda.')));
+    for (const r of rows) {
+      const n = Object.keys(r.valores || {}).length;
+      tb.append(h('tr', null, h('td', null, K.br(r.data)), h('td', null, n + ' serviço(s)'), h('td', { class: 'small muted' }, nomeDe(r.autor)), h('td', { class: 'small faint' }, K.quando(r.criado_em)),
+        h('td', { class: 'n' }, (S.role === 'admin' || (r.autor && r.autor === S.uid)) ? h('button', { class: 'btn sm ghost danger', type: 'button', onclick: async () => {
+          if (!(await K.confirmar('Apagar lançamento', 'Apagar o lançamento de ' + K.br(r.data) + ' (' + n + ' serviços)? O painel volta ao lançamento anterior desses serviços.', 'Apagar', 'danger'))) return;
+          try { await K.cap.db.doc('medicoes/' + r._id).delete(); K.toast('Lançamento apagado.'); } catch (e) { K.toast(K.dbErro(e), 'bad'); }
+        } }, 'Apagar') : '')));
+    }
+    return h('div', { class: 'card flush', id: 'historico' }, h('div', { class: 'card-h' }, h('h2', null, 'Últimos lançamentos')), h('div', { class: 'tw' }, h('table', { class: 't' }, h('thead', null, h('tr', null, ['Data', 'Itens', 'Por', 'Salvo em', ''].map((t) => h('th', null, t)))), tb)));
+  }
+  function nomeDe(id) { if (!id) return '—'; if (S.nomes[id] != null) return S.nomes[id] || 'Equipe'; S.nomes[id] = ''; (async () => { try { const u = K.cap.user; if (!u || !u.profiles) return; const ps = await u.profiles([id]); S.nomes[id] = (ps[id] && ps[id].name) || 'Equipe'; renderDados(); } catch (e) { /* sem nome */ } })(); return 'Equipe'; }
+  const sel = (id, opts, val, on) => { const s = h('select', { class: 'input', id }); for (const [v, t] of opts) s.append(h('option', { value: v }, t)); s.value = val; s.addEventListener('change', () => on(s.value)); return s; };
+
+  // ============================================================ DIÁRIO (RDO)
+  S.rdoData = K.today();
+  const CLIMA = ['Bom', 'Nublado', 'Chuva fraca', 'Chuva forte', 'Impraticável'];
+  function vDiario(c) {
+    const page = h('div', { class: 'page' }); c.append(page);
+    const id = 'rdo-' + S.rdoData;
+    const doc = S.interno[id] || {};
+    const anterior = Object.keys(S.interno).filter((k) => k.startsWith('rdo-') && k < id).sort().pop();
+    const efetivo = (doc.efetivo || (anterior && S.interno[anterior].efetivo) || [{ empresa: '', funcao: '', qtd: '' }]).map((r) => Object.assign({}, r));
+    const lancDia = S.medicoes.filter((m) => m.data === S.rdoData);
+    const sug = [];
+    if (S.m) for (const m of lancDia) for (const [sid, v] of Object.entries(m.valores || {})) { const s = S.m.servicos.find((x) => x.id === sid); if (s) sug.push(s.ambiente + ' – ' + s.descricao + ': ' + v + '%'); }
+    page.append(h('div', { class: 'row between' }, h('h1', null, 'Diário de obra'), h('div', { class: 'row' },
+      h('input', { class: 'input', type: 'date', id: 'rdo-data', value: S.rdoData, style: { width: '160px' }, onchange: (e) => { S.rdoData = e.target.value || K.today(); render(); } }),
+      h('button', { class: 'btn', type: 'button', onclick: () => exportarRdo(id) }, icon('download'), 'PDF'))),
+      h('p', { class: 'small faint' }, 'Registro diário da obra (clima, efetivo, atividades e ocorrências). Fica só para a construtora e a equipe; o cliente não vê.'));
+    const f = h('form', { class: 'stack lg', id: 'rdo-form' });
+    const climaSel = (k, v) => sel('rdo-' + k, CLIMA.map((x) => [x, x]), v || 'Bom', () => {});
+    const efTb = h('tbody');
+    const linhaEf = (r) => { const tr = h('tr', null, h('td', null, h('input', { class: 'input', 'data-k': 'empresa', value: r.empresa || '', placeholder: 'Empresa' })), h('td', null, h('input', { class: 'input', 'data-k': 'funcao', value: r.funcao || '', placeholder: 'Função' })), h('td', null, h('input', { class: 'input', 'data-k': 'qtd', type: 'number', min: 0, value: r.qtd ?? '', style: { width: '80px' } })), h('td', null, h('button', { class: 'btn ghost sm', type: 'button', 'aria-label': 'Remover linha', onclick: () => tr.remove() }, icon('x')))); efTb.append(tr); };
+    efetivo.forEach(linhaEf);
+    f.append(
+      h('div', { class: 'card form' }, h('label', { class: 'field' }, h('span', null, 'Clima — manhã'), climaSel('manha', doc.clima && doc.clima.manha)), h('label', { class: 'field' }, h('span', null, 'Clima — tarde'), climaSel('tarde', doc.clima && doc.clima.tarde)),
+        h('label', { class: 'field' }, h('span', null, 'Condição de trabalho'), sel('rdo-cond', [['Praticável', 'Praticável'], ['Parcialmente praticável', 'Parcialmente praticável'], ['Impraticável', 'Impraticável']], doc.condicao || 'Praticável', () => {}))),
+      h('div', { class: 'card flush' }, h('div', { class: 'card-h' }, h('h2', null, 'Efetivo'), h('button', { class: 'btn sm', type: 'button', onclick: () => linhaEf({}) }, icon('plus'), 'Linha')),
+        h('div', { class: 'tw' }, h('table', { class: 't' }, h('thead', null, h('tr', null, ['Empresa', 'Função', 'Qtd.', ''].map((t) => h('th', null, t)))), efTb))),
+      h('label', { class: 'field' }, h('span', null, 'Atividades executadas'), h('textarea', { class: 'input', id: 'rdo-ativ', rows: 5 }, doc.atividades || sug.join('\n'))),
+      h('label', { class: 'field' }, h('span', null, 'Ocorrências (atrasos, acidentes, falta de material, interferências)'), h('textarea', { class: 'input', id: 'rdo-ocor', rows: 3 }, doc.ocorrencias || '')),
+      h('label', { class: 'field' }, h('span', null, 'Visitas e observações'), h('textarea', { class: 'input', id: 'rdo-obs', rows: 3 }, doc.observacoes || '')),
+      h('div', { class: 'row end' }, doc.salvo_em ? h('span', { class: 'small faint' }, 'Salvo ' + K.quando(doc.salvo_em) + ' por ' + nomeDe(doc.autor)) : '', h('button', { class: 'btn primary', type: 'submit' }, icon('check'), 'Salvar diário de ' + K.br(S.rdoData))));
+    f.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const ef = [...efTb.querySelectorAll('tr')].map((tr) => Object.fromEntries([...tr.querySelectorAll('input')].map((i) => [i.dataset.k, i.dataset.k === 'qtd' ? (i.value === '' ? null : Number(i.value)) : i.value.trim()]))).filter((r) => r.empresa || r.funcao || r.qtd);
+      const body = { data: S.rdoData, clima: { manha: f.querySelector('#rdo-manha').value, tarde: f.querySelector('#rdo-tarde').value }, condicao: f.querySelector('#rdo-cond').value, efetivo: ef,
+        atividades: f.querySelector('#rdo-ativ').value.slice(0, 20000), ocorrencias: f.querySelector('#rdo-ocor').value.slice(0, 20000), observacoes: f.querySelector('#rdo-obs').value.slice(0, 20000), autor: S.uid, salvo_em: new Date().toISOString() };
+      try { await K.cap.db.doc('interno/' + id).set(body); K.toast('Diário de ' + K.br(S.rdoData) + ' salvo.'); } catch (e) { K.toast(K.dbErro(e), 'bad'); }
+    });
+    page.append(f);
+    const dias = Object.keys(S.interno).filter((k) => k.startsWith('rdo-')).sort().reverse().slice(0, 30);
+    if (dias.length) page.append(h('div', { class: 'card flush' }, h('div', { class: 'card-h' }, h('h2', null, 'Dias registrados')), h('div', { class: 'tw' }, h('table', { class: 't' }, h('tbody', null, dias.map((k) => { const d = S.interno[k]; const tot = (d.efetivo || []).reduce((s, r) => s + (Number(r.qtd) || 0), 0); return h('tr', { style: { cursor: 'pointer' }, onclick: () => { S.rdoData = d.data; render(); } }, h('td', null, K.br(d.data)), h('td', null, (d.clima && d.clima.manha) + ' / ' + (d.clima && d.clima.tarde)), h('td', { class: 'n' }, tot + ' pessoas'), h('td', { class: 'small muted' }, (d.ocorrencias || '').slice(0, 80))); }))))));
+  }
+  const pdfTxt = (s) => String(s == null ? '' : s).replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/[–—]/g, '-').replace(/…/g, '...').replace(/[^\x09\x0A\x0D\x20-\x7E -ÿ]/g, '');
+  async function exportarRdo(id) {
+    const d = S.interno[id];
+    if (!d) { K.toast('Salve o diário antes de gerar o PDF.', 'bad'); return; }
+    try { await K.libs('jspdf', 'autotable'); } catch (e) { K.toast('Não foi possível carregar o gerador de PDF.', 'bad'); return; }
+    const doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' });
+    const W = 210, M = 15;
+    doc.setFillColor(35, 31, 32); doc.rect(0, 0, W, 22, 'F'); doc.setTextColor(233, 212, 57); doc.setFontSize(14); doc.setFont('helvetica', 'bold'); doc.text('RELATÓRIO DIÁRIO DE OBRA', M, 14);
+    doc.setTextColor(255, 255, 255); doc.setFontSize(9); doc.text(pdfTxt(K.br(d.data)), W - M, 14, { align: 'right' });
+    doc.setTextColor(30, 30, 30); doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
+    let y = 32;
+    doc.text(pdfTxt('Obra: ' + (S.cfg ? S.cfg.nome : '')), M, y); y += 5; doc.text(pdfTxt('Endereço: ' + ((S.cfg && S.cfg.endereco) || '')), M, y); y += 5;
+    doc.text(pdfTxt('Clima: manhã ' + d.clima.manha + ' · tarde ' + d.clima.tarde + ' · ' + d.condicao), M, y); y += 4;
+    doc.autoTable({ startY: y + 2, head: [['Empresa', 'Função', 'Qtd.']], body: (d.efetivo || []).map((r) => [pdfTxt(r.empresa), pdfTxt(r.funcao), r.qtd ?? '']), theme: 'grid', styles: { fontSize: 9 }, headStyles: { fillColor: [233, 212, 57], textColor: [35, 31, 32] }, margin: { left: M, right: M } });
+    y = doc.lastAutoTable.finalY + 8;
+    for (const [t, v] of [['Atividades executadas', d.atividades], ['Ocorrências', d.ocorrencias], ['Visitas e observações', d.observacoes]]) {
+      doc.setFont('helvetica', 'bold'); doc.text(pdfTxt(t), M, y); y += 5; doc.setFont('helvetica', 'normal');
+      const lines = doc.splitTextToSize(pdfTxt(v || '—'), W - 2 * M);
+      for (const l of lines) { if (y > 280) { doc.addPage(); y = 20; } doc.text(l, M, y); y += 4.6; }
+      y += 4;
+    }
+    if (y > 260) { doc.addPage(); y = 30; }
+    y = Math.max(y + 10, 255); doc.line(M, y, M + 70, y); doc.line(W - M - 70, y, W - M, y);
+    doc.setFontSize(8); doc.text('Responsável técnico', M, y + 4); doc.text('Encarregado / fiscal', W - M - 70, y + 4);
+    await K.baixar('RDO_' + (S.cfg ? K.slug(S.cfg.codigo || S.cfg.nome) : 'obra') + '_' + d.data + '.pdf', doc.output('arraybuffer'));
+  }
+
+  // ============================================================ COMPARTILHAR
+  function vCompartilhar(c) {
+    c.append(h('div', { class: 'page', style: { maxWidth: '760px' } },
+      h('h1', null, 'Link do cliente'),
+      h('p', { class: 'muted' }, 'O cliente usa o mesmo endereço deste app. Quem só tem permissão de leitura vê apenas o Painel: avanço previsto x executado, curva S, o que está atrasado, marcos e próximos serviços. Lançamentos, diário, custos e configuração ficam ocultos e o banco recusa a leitura desses dados para ele.'),
+      h('div', { class: 'card stack' }, h('h2', null, 'Como compartilhar'),
+        h('ol', { class: 'stack', style: { paddingLeft: '18px', margin: 0 } },
+          h('li', null, 'No claude.ai, abra este app e clique em Compartilhar.'),
+          h('li', null, 'Convide o cliente pelo e-mail com o nível Leitor (Viewer).'),
+          h('li', null, 'Convide a equipe da obra como Colaborador (lança avanço e diário) e os engenheiros como Editor.'))),
+      h('div', { class: 'note warn' }, icon('alert'), h('div', null, h('b', null, 'Evite o link público. '), 'Com link público ativo, editores convidados de fora da sua organização perdem a permissão de edição, e qualquer pessoa com o endereço vê o painel. O cliente precisa entrar com uma conta Claude (gratuita) para ver os dados.')),
+      h('button', { class: 'btn', type: 'button', onclick: () => { S.preview = true; irPara('painel'); } }, icon('eye'), 'Ver o app como o cliente vê')));
+  }
+
+  // ============================================================ CONFIGURAÇÃO
+  function vConfig(c) { if (window.ObraConfig) window.ObraConfig.render(c, ctx); else c.textContent = 'Módulo de configuração não carregou.'; }
+  const ctx = { S, render, irPara, recalcular };
+
+  // ============================================================ início
+  shell();
+  renderNow();
+  await K.initCaps(['db', 'user', 'sample', 'downloads']);
+  const db = K.cap.db, user = K.cap.user;
+  if (user) { try { S.uid = await user.id(); } catch (e) { S.uid = null; } }
+  if (!db) { S.role = 'cliente'; contentEl().replaceChildren(h('div', { class: 'page' }, h('div', { class: 'empty' }, icon('info'), h('h3', null, 'Entre no claude.ai para ver esta obra'), h('p', null, 'Os dados ficam no app publicado e só aparecem para quem tem acesso e está conectado.')))); return; }
+  let admin = false; try { admin = user ? await user.canEdit() : false; } catch (e) { admin = false; }
+  S.role = admin ? 'admin' : 'cliente';
+  const assinarInterno = () => db.collection('interno').onSnapshot((q) => { S.interno = Object.fromEntries(q.docs.map((d) => [d.id, d.data()])); if (S.view === 'diario' || S.view === 'config') renderDados(); }, () => {});
+  if (!admin) { try { const a = await db.doc('interno/acesso').get(); if (a.exists) S.role = 'equipe'; } catch (e) { /* leitor */ } }
+  if (S.role !== 'cliente') assinarInterno();
+  db.doc('obra/config').onSnapshot((s) => { S.cfg = s.exists ? s.data() : null; if (S.cfg && S.cfg.inicio && S.ref < S.cfg.inicio && !S.refManual) { /* mantém hoje */ } recalcular(); renderDados(); }, () => {});
+  db.collection('etapas').onSnapshot((q) => { S.etapas = q.docs.map((d) => Object.assign({ _id: d.id }, d.data())).sort((a, b) => (a.ordem ?? 0) - (b.ordem ?? 0) || String(a.codigo).localeCompare(String(b.codigo), 'pt-BR', { numeric: true })); recalcular(); renderDados(); }, () => {});
+  db.collection('medicoes').orderBy('data').limit(1000).onSnapshot((q) => { S.medicoes = q.docs.map((d) => Object.assign({ _id: d.id }, d.data())); recalcular(); renderDados(); }, () => {});
+  const v0 = (location.hash || '').slice(1);
+  S.view = VIEWS[v0] && pode(v0) ? v0 : 'painel';
+  if (S.role === 'admin' && !v0) setTimeout(async () => { const s = await db.doc('obra/config').get(); if (!s.exists) irPara('config'); }, 300);
+  render();
+})();
+
+</script>
