@@ -14,9 +14,11 @@ Um artifact por obra é decisão de segurança: as regras do banco separam por n
 - Cronograma no modelo `modelos/cronograma_importacao.xlsx` entra direto, sem IA.
 - **Peso**: custo orçado da etapa (padrão quando há custos) ou dias úteis; dentro da etapa, dias úteis de cada serviço.
 - **Painel**: previsto × executado, desvio em p.p., atraso em dias úteis e término projetado (Earned Schedule, ISO 21508:2018), velocímetro e curva S. Construtora e equipe veem também avanço por etapa e por ambiente, o que está atrasado, marcos e próximos 10 dias úteis.
-- **Visão do cliente**: termina na curva S.
+- **Visão do cliente**: painel até a curva S + **Diário da obra** (o que foi feito no dia, quem esteve na obra, clima e fotos marcadas como visíveis).
+- **Diário (equipe)**: abas Registro do dia · Fotos · Como o cliente vê. Ocorrências, observações e fotos internas ficam em `interno/` (o banco recusa ao cliente). Fotos comprimidas no navegador (1600 px, ~150 KB; miniatura 320 px), até 12 visíveis + 12 internas por dia, guardadas no banco porque anexos podem não ser servidos a quem é de fora da organização. PDF do dia com registro fotográfico.
 - **Calendário**: feriados nacionais calculados (Páscoa por Meeus), Carnaval/Sexta Santa/Corpus opcionais e feriados municipais por cidade.
-- **Papéis** (regra do banco, não só da tela): Editor configura; Colaborador lança avanço e preenche o diário (RDO, com PDF); Leitor (cliente) vê só o painel até a curva S e não lê custos nem diário.
+- **Papéis** (regra do banco, não só da tela): Editor configura; Colaborador lança avanço, preenche o diário e anexa fotos; Leitor (cliente) vê o painel até a curva S e o diário público, e não lê custos, ocorrências nem fotos internas.
+- **Marca**: nenhuma no código. Nome da construtora e cor do app (índigo, azul, verde-azulado, grafite ou dourado) vêm do cadastro.
 
 ## Suprimentos
 Quadro Kanban: **Em cotação → Aguardando fornecedor → Aguardando aprovação → OC emitida → Contrato → Concluídas**.
@@ -36,9 +38,9 @@ O preenchimento edita o XML do arquivo (`lib/xlsx-engine.js`): logo, mesclagens 
 ## Estrutura
 ```
 lib/        avanco.js (calendário e avanço) · xlsx-engine.js · docs.js (contrato e extenso) · kit.js (interface) · ui.css
-obra/       app.js · config.js · prompts.js · index.src.html
+obra/       app.js · config.js · diario.js · prompts.js · index.src.html
 suprimentos/ app.js · prompts.js · index.src.html
-modelos/    modelos base com tags (sem dados pessoais nem metadados de autor)
+modelos/    modelos base neutros com tags (sem logotipo, sem cores de marca, sem dados pessoais nem metadados de autor)
 test/       testes de ponta a ponta (Chromium + window.claude simulado) e geradores dos modelos
 build.js    junta tudo em dist/*.html
 ```
@@ -46,13 +48,13 @@ build.js    junta tudo em dist/*.html
 ## Build e testes
 ```
 node apps/plataforma/build.js
-LAB=<pasta com node_modules> OUT=<saída> node apps/plataforma/test/teste-obra.js         # 19 verificações
+LAB=<pasta com node_modules> OUT=<saída> node apps/plataforma/test/teste-obra.js         # 27 verificações
 LAB=... OUT=... node apps/plataforma/test/teste-suprimentos.js                              # 19 verificações
 SERV=<servicos.json> DIAS=<dias_uteis.json> node apps/plataforma/test/teste-avanco.js        # reproduz os marcos da Obra 44
 ```
 
 ## Publicação (capabilities)
-- Diário de Obra: `db` com regras `[{"path":"","read":"view","write":"admin"},{"path":"medicoes","read":"view","write":"interact"},{"path":"interno","read":"interact","write":"interact"}]`, `user` (`profile`), `sample`, `downloads`.
+- Diário de Obra: `db` com regras `[{"path":"","read":"view","write":"admin"},{"path":"medicoes","read":"view","write":"interact"},{"path":"diario","read":"view","write":"interact"},{"path":"miniaturas","read":"view","write":"interact"},{"path":"fotos","read":"view","write":"interact"},{"path":"interno","read":"interact","write":"interact"}]`, `user` (`profile`), `sample`, `downloads`.
 - Suprimentos: `db` com regras `[{"path":"","read":"interact","write":"interact"},{"path":"aprovacoes","read":"interact","write":"owner"},{"path":"config","read":"interact","write":"admin"},{"path":"modelos","read":"interact","write":"admin"}]`, `user` (`profile`), `sample`, `downloads`.
 
 ## Segurança

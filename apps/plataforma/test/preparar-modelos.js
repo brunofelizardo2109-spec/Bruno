@@ -1,4 +1,4 @@
-// Gera os modelos-base com tags a partir dos modelos Kasap em templates/.
+// Gera os modelos-base com tags (neutros, sem logotipo nem marca) a partir dos modelos originais em templates/.
 // Uso: node apps/plataforma/test/preparar-modelos.js
 const fs = require('fs');
 const path = require('path');
@@ -10,6 +10,39 @@ const ROOT = path.resolve(__dirname, '../../..');
 const OUT = path.resolve(__dirname, '../modelos');
 const F = (c) => ({ formula: c });
 // Metadados do arquivo (autor, último a salvar) saem em todo documento gerado: ficam neutros.
+// Modelo base é neutro: sem logotipo nem cores de marca. A empresa coloca os dela.
+function removerDesenhos(zip, sheetPath) {
+  const relsPath = sheetPath.replace(/worksheets\/([^/]+)$/, 'worksheets/_rels/$1.rels');
+  const rels = zip.file(relsPath);
+  if (rels) {
+    let r = rels.asText();
+    r.replace(/<Relationship\b[^>]*Type="[^"]*\/drawing"[^>]*Target="([^"]+)"[^>]*\/>/g, (m, tgt) => {
+      const dp = 'xl/' + tgt.replace(/^\.\.\//, '');
+      const drels = zip.file(dp.replace(/drawings\/([^/]+)$/, 'drawings/_rels/$1.rels'));
+      if (drels) { drels.asText().replace(/Target="([^"]+)"/g, (mm, t) => { zip.remove('xl/' + t.replace(/^\.\.\//, '')); return mm; }); zip.remove(dp.replace(/drawings\/([^/]+)$/, 'drawings/_rels/$1.rels')); }
+      zip.remove(dp);
+      zip.file('[Content_Types].xml', zip.file('[Content_Types].xml').asText().replace(new RegExp('<Override PartName="/' + dp.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"[^>]*/>'), ''));
+      return m;
+    });
+    zip.file(relsPath, r.replace(/<Relationship\b[^>]*Type="[^"]*\/drawing"[^>]*\/>/g, ''));
+  }
+  zip.file(sheetPath, zip.file(sheetPath).asText().replace(/<drawing r:id="[^"]*"\/>/g, ''));
+}
+// Troca cores pelo índice da fonte/preenchimento em styles.xml.
+function recolorir(zip, fontes, preenchimentos) {
+  let s = zip.file('xl/styles.xml').asText();
+  const troca = (tag, mapa) => {
+    s = s.replace(new RegExp('(<' + tag + 's\\b[^>]*>)([\\s\\S]*?)(</' + tag + 's>)'), (m, a, corpo, z) => {
+      let i = -1;
+      corpo = corpo.replace(new RegExp('<' + tag + '\\b[^>]*?(?:/>|>[\\s\\S]*?</' + tag + '>)', 'g'), (el) => { i++; const novo = mapa[i]; if (!novo) return el; let k = 0; return el.replace(/rgb="FF[0-9A-Fa-f]{6}"/g, (x) => 'rgb="FF' + (Array.isArray(novo) ? (novo[k++] || novo[novo.length - 1]) : novo) + '"'); });
+      return a + corpo + z;
+    });
+  };
+  troca('font', fontes); troca('fill', preenchimentos);
+  // paleta indexada personalizada do arquivo (cores referenciadas por índice)
+  s = s.replace(/<rgbColor rgb="FFEBD438"\/>/g, '<rgbColor rgb="FFA6A6A6"/>').replace(/<rgbColor rgb="FF231F20"\/>/g, '<rgbColor rgb="FF262625"/>');
+  zip.file('xl/styles.xml', s);
+}
 function limparMetadados(zip) {
   const f = zip.file('docProps/core.xml'); if (!f) return;
   zip.file('docProps/core.xml', f.asText().replace(/(<dc:creator\b[^>]*>)[^<]*(<\/dc:creator>)/, '$1Modelo base$2').replace(/(<cp:lastModifiedBy\b[^>]*>)[^<]*(<\/cp:lastModifiedBy>)/, '$1Modelo base$2'));
@@ -41,6 +74,7 @@ function limparMetadados(zip) {
   };
   X.retag(zip, 'MAPA', tags);
   X.deleteRows(zip, 'MAPA', 13, 21);
+  removerDesenhos(zip, 'xl/worksheets/sheet1.xml');
   limparMetadados(zip);
   fs.writeFileSync(path.join(OUT, 'mapa_cotacao.xlsx'), zip.generate({ type: 'nodebuffer', compression: 'DEFLATE' }));
 }
@@ -61,11 +95,14 @@ function limparMetadados(zip) {
     B32: '{{item_n}}', C32: '{{item_centro_custo}}', D32: '{{item_descricao}}', E32: '{{item_quantidade}}',
     F32: '{{item_unidade}}', G32: '{{item_valor_unitario}}',
     H40: '{{desconto}}', H42: '{{ipi}}', H44: '{{frete}}', H46: '{{outros}}', H48: '{{icms}}',
+    B53: '{{observacao_fiscal}}',
     B57: '4) CONDIÇÃO DE PAGAMENTO:\n{{parcelas_texto}}',
     B60: F('"7) A construtora "&D17&" não se responsabiliza pelo pagamento e faturamento desta ordem de compra. A construtora é apenas a administradora da obra do CONTRATANTE "&D9&" - CNPJ: "&D10'),
   };
   X.retag(zip, 'OC001', tags);
   X.deleteRows(zip, 'OC001', 33, 36);
+  // cabeçalho grafite com título branco; faixa e títulos de seção em cinza/branco (sem preto+dourado)
+  recolorir(zip, { 6: 'FFFFFF', 8: 'FFFFFF', 11: '595959', 25: 'FFFFFF', 34: '595959', 36: '595959', 37: '595959', 38: '595959' }, { 2: ['262625', '262625'], 4: ['9D9FA2', 'B9B9B9'], 8: '262625' });
   limparMetadados(zip);
   fs.writeFileSync(path.join(OUT, 'ordem_compra.xlsx'), zip.generate({ type: 'nodebuffer', compression: 'DEFLATE' }));
 }

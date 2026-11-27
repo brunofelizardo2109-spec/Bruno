@@ -8,8 +8,8 @@
 
   const novoWz = (cfg) => ({
     passo: 1,
-    dados: Object.assign({ nome: '', codigo: '', cliente: '', endereco: '', cidade: 'Belo Horizonte/MG', municipais: '', carnaval: true, sextaSanta: true, corpus: true, ok: -2, atencao: -5, inicio: '', termino: '' },
-      cfg ? { nome: cfg.nome, codigo: cfg.codigo, cliente: cfg.cliente, endereco: cfg.endereco, cidade: cfg.cidade || 'Outra', municipais: (cfg.feriados_municipais || []).map((f) => (f.mmdd ? f.mmdd.slice(3) + '/' + f.mmdd.slice(0, 2) : K.br(f.data)) + ' ' + (f.nome || '')).join('\n'),
+    dados: Object.assign({ nome: '', codigo: '', cliente: '', endereco: '', empresa: '', cor: 'indigo', cidade: 'Belo Horizonte/MG', municipais: '', carnaval: true, sextaSanta: true, corpus: true, ok: -2, atencao: -5, inicio: '', termino: '' },
+      cfg ? { nome: cfg.nome, codigo: cfg.codigo, cliente: cfg.cliente, endereco: cfg.endereco, empresa: cfg.empresa || '', cor: cfg.cor || 'indigo', cidade: cfg.cidade || 'Outra', municipais: (cfg.feriados_municipais || []).map((f) => (f.mmdd ? f.mmdd.slice(3) + '/' + f.mmdd.slice(0, 2) : K.br(f.data)) + ' ' + (f.nome || '')).join('\n'),
         carnaval: (cfg.opcoes || {}).carnaval !== false, sextaSanta: (cfg.opcoes || {}).sextaSanta !== false, corpus: (cfg.opcoes || {}).corpus !== false, ok: (cfg.limiares || {}).ok ?? -2, atencao: (cfg.limiares || {}).atencao ?? -5, inicio: cfg.inicio, termino: cfg.termino } : {}),
     arqs: { cronograma: null, custos: null, projetos: [] }, log: [], rodando: false, res: null, ctl: null,
   });
@@ -22,8 +22,8 @@
     const wz = S.wz;
     const passos = ['Dados da obra', 'Arquivos', 'Revisão'];
     page.append(h('div', { class: 'row between' }, h('h1', null, S.cfg ? 'Refazer o plano da obra' : 'Configurar a obra'),
-      S.cfg ? h('button', { class: 'btn ghost', type: 'button', onclick: () => { S.wz = null; C.render(); } }, 'Cancelar') : ''),
-    h('div', { class: 'row' }, passos.map((p, i) => h('span', { class: 'pill ' + (wz.passo === i + 1 ? 'gold' : wz.passo > i + 1 ? 'ok' : 'plain') }, (i + 1) + '. ' + p))));
+      S.cfg ? h('button', { class: 'btn ghost', type: 'button', onclick: () => { S.wz = null; K.aplicarCor(S.cfg && S.cfg.cor); C.render(); } }, 'Cancelar') : ''),
+    h('div', { class: 'row' }, passos.map((p, i) => h('span', { class: 'pill ' + (wz.passo === i + 1 ? 'accent' : wz.passo > i + 1 ? 'ok' : 'plain') }, (i + 1) + '. ' + p))));
     if (wz.passo === 1) passoDados(page, wz);
     else if (wz.passo === 2) passoArquivos(page, wz);
     else passoRevisao(page, wz);
@@ -38,7 +38,7 @@
       h('button', { class: 'btn', type: 'button', onclick: baixarModelo }, icon('download'), 'Modelo de cronograma'),
       h('button', { class: 'btn primary', type: 'button', onclick: () => { S.wz = novoWz(cfg); C.render(); } }, icon('refresh'), 'Refazer o plano'))),
     h('div', { class: 'grid two' },
-      h('div', { class: 'card stack' }, h('h2', null, 'Obra'), linha('Nome', cfg.nome), linha('Código', cfg.codigo), linha('Cliente', cfg.cliente), linha('Endereço', cfg.endereco),
+      h('div', { class: 'card stack' }, h('h2', null, 'Obra'), linha('Nome', cfg.nome), linha('Código', cfg.codigo), linha('Construtora', cfg.empresa), linha('Cor do app', (K.CORES[cfg.cor] || K.CORES.indigo).nome), linha('Cliente', cfg.cliente), linha('Endereço', cfg.endereco),
         linha('Período', K.br(cfg.inicio) + ' a ' + K.br(cfg.termino)), linha('Feriados municipais', (cfg.feriados_municipais || []).map((f) => f.nome).join(', ') || '—'),
         linha('Situação', 'em dia até ' + (cfg.limiares || {}).ok + ' p.p. · atenção até ' + (cfg.limiares || {}).atencao + ' p.p.'),
         h('div', { class: 'row end' }, h('button', { class: 'btn sm', type: 'button', onclick: editarDados }, 'Editar dados'))),
@@ -51,7 +51,7 @@
 
   function editarDados() {
     const S = C.S; const wz = novoWz(S.cfg); const body = h('div', { class: 'stack' }); formDados(body, wz.dados, true);
-    K.modal({ title: 'Dados da obra', body, wide: true, actions: [{ label: 'Cancelar', kind: 'ghost' }, { label: 'Salvar', kind: 'primary', onClick: async () => {
+    K.modal({ title: 'Dados da obra', body, wide: true, onClose: () => K.aplicarCor(C.S.cfg && C.S.cfg.cor), actions: [{ label: 'Cancelar', kind: 'ghost' }, { label: 'Salvar', kind: 'primary', onClick: async () => {
       const d = wz.dados; const err = validarDados(d, true); if (err) { K.toast(err, 'bad'); return false; }
       try { await K.cap.db.doc('obra/config').update(Object.assign(dadosParaCfg(d), { atualizado_em: new Date().toISOString() })); K.toast('Dados da obra salvos.'); } catch (e) { K.toast(K.dbErro(e), 'bad'); return false; }
     } }] });
@@ -65,10 +65,13 @@
     const mun = h('textarea', { class: 'input', id: 'd-mun', rows: 3, placeholder: 'Um por linha: dd/mm Nome do feriado' }, d.municipais || '');
     cidade.addEventListener('change', () => { d.cidade = cidade.value; const p = Avanco.PRESETS[cidade.value]; if (p) { d.municipais = p.map((f) => f.mmdd.slice(3) + '/' + f.mmdd.slice(0, 2) + ' ' + f.nome).join('\n'); mun.value = d.municipais; } });
     mun.addEventListener('input', () => { d.municipais = mun.value; });
+    const cor = K.seletorCor('d-cor', d.cor); cor.addEventListener('change', () => { d.cor = cor.value; K.aplicarCor(d.cor); });
     const chk = (k, label) => h('label', { class: 'row', style: { gap: '6px' } }, h('input', { type: 'checkbox', id: 'd-' + k, checked: d[k], onchange: (e) => { d[k] = e.target.checked; } }), label);
     box.append(h('div', { class: 'form' },
       inp('nome', 'Nome da obra *', { required: true, placeholder: 'Ex.: Ap 101 – Residência Silva' }), inp('codigo', 'Código', { placeholder: 'Ex.: Obra 44' }), inp('cliente', 'Cliente'),
       inp('endereco', 'Endereço da obra', { full: true }),
+      inp('empresa', 'Construtora (aparece no topo do painel)', { placeholder: 'Deixe em branco para não exibir' }),
+      h('label', { class: 'field' }, h('span', null, 'Cor do app'), cor),
       inp('inicio', 'Início' + (edicao ? '' : ' (vem do cronograma)'), { type: 'date' }), inp('termino', 'Término / entrega' + (edicao ? '' : ' (vem do cronograma)'), { type: 'date' }),
       h('label', { class: 'field' }, h('span', null, 'Cidade (feriados municipais)'), cidade),
       h('label', { class: 'field full' }, h('span', null, 'Feriados municipais'), mun),
@@ -85,7 +88,7 @@
     }
     return out;
   }
-  const dadosParaCfg = (d) => ({ nome: d.nome.trim(), codigo: (d.codigo || '').trim(), cliente: (d.cliente || '').trim(), endereco: (d.endereco || '').trim(), cidade: d.cidade,
+  const dadosParaCfg = (d) => ({ nome: d.nome.trim(), codigo: (d.codigo || '').trim(), cliente: (d.cliente || '').trim(), endereco: (d.endereco || '').trim(), empresa: (d.empresa || '').trim(), cor: d.cor || 'indigo', cidade: d.cidade,
     feriados_municipais: municipais(d.municipais), opcoes: { carnaval: !!d.carnaval, sextaSanta: !!d.sextaSanta, corpus: !!d.corpus },
     limiares: { ok: Number(d.ok) || -2, atencao: Number(d.atencao) || -5 }, ...(d.inicio ? { inicio: d.inicio } : {}), ...(d.termino ? { termino: d.termino } : {}) });
   function validarDados(d, exigeDatas) {

@@ -15,6 +15,7 @@
     cronograma: { nome: 'Cronograma', icone: 'cronograma', roles: ['admin', 'equipe'] },
     lancar: { nome: 'Lançar avanço', icone: 'lancar', roles: ['admin', 'equipe'] },
     diario: { nome: 'Diário de obra', icone: 'diario', roles: ['admin', 'equipe'] },
+    mostruario: { nome: 'Diário da obra', icone: 'diario', roles: ['cliente'] },
     config: { nome: 'Configuração', icone: 'config', roles: ['admin'] },
     compartilhar: { nome: 'Link do cliente', icone: 'share', roles: ['admin'] },
   };
@@ -28,7 +29,7 @@
     for (const [k, v] of Object.entries(VIEWS)) if (pode(k)) nav.append(h('button', { class: 'nav', type: 'button', 'aria-current': S.view === k ? 'page' : null, onclick: () => irPara(k) }, icon(v.icone), v.nome));
     const papelTxt = { admin: 'Construtora · edição', equipe: 'Equipe de obra', cliente: 'Acompanhamento do cliente', carregando: 'Carregando…' }[papel()] || '';
     const side = h('aside', { class: 'side' },
-      h('div', { class: 'brand' }, h('span', { class: 'brand-mark' }, 'K'), h('div', null, 'Diário de Obra', h('small', null, S.cfg ? S.cfg.nome : 'Obra sem configuração'))),
+      h('div', { class: 'brand' }, h('span', { class: 'brand-mark' }, icon('obra')), h('div', null, 'Diário de Obra', h('small', null, S.cfg ? S.cfg.nome : 'Obra sem configuração'))),
       nav,
       S.role === 'admin' ? h('div', { class: 'nav-sec' }, 'Visualização') : '',
       S.role === 'admin' ? h('button', { class: 'nav', type: 'button', 'aria-pressed': S.preview ? 'true' : 'false', onclick: () => { S.preview = !S.preview; irPara('painel'); } }, icon('eye'), S.preview ? 'Sair da visão do cliente' : 'Ver como o cliente') : '',
@@ -37,7 +38,7 @@
       h('button', { class: 'btn ghost icon-btn menu-btn', type: 'button', 'aria-label': 'Menu', onclick: () => app.classList.toggle('menu-open') }, icon('menu')),
       h('div', { class: 'crumbs' }, h('span', { class: 'faint' }, S.cfg ? S.cfg.codigo || 'Obra' : 'Obra'), h('span', { class: 'sep' }, '/'), h('span', null, VIEWS[S.view].nome)),
       h('div', { class: 'grow' }),
-      S.preview ? h('span', { class: 'pill gold' }, 'Visão do cliente') : '');
+      S.preview ? h('span', { class: 'pill accent' }, 'Visão do cliente') : '');
     const main = h('main', { class: 'main' }, top, h('div', { class: 'content', id: 'content' }));
     app.replaceChildren(side, main);
   }
@@ -69,7 +70,7 @@
     if (!f && el && ativo && el.contains(ativo) && /INPUT|TEXTAREA|SELECT/.test(ativo.tagName) && S.view !== 'painel') { S.sujo = true; return; }
     shell();
     const c = contentEl();
-    const fn = { painel: vPainel, cronograma: vCronograma, lancar: vLancar, diario: vDiario, config: vConfig, compartilhar: vCompartilhar }[S.view];
+    const fn = { painel: vPainel, cronograma: vCronograma, lancar: vLancar, diario: vDiario, mostruario: vMostruario, config: vConfig, compartilhar: vCompartilhar }[S.view];
     try { fn(c); } catch (err) { console.error(err); c.replaceChildren(h('div', { class: 'page' }, h('div', { class: 'note bad' }, icon('alert'), 'Erro ao montar esta tela: ' + (err && err.message)))); }
   }
   document.addEventListener('focusout', () => { if (S.sujo) { S.sujo = false; setTimeout(renderDados, 50); } });
@@ -89,6 +90,7 @@
     const atrasoTxt = st.atrasoDias == null ? null : (st.atrasoDias <= -0.5 ? Math.round(-st.atrasoDias) + ' dias úteis de atraso' : st.atrasoDias >= 0.5 ? Math.round(st.atrasoDias) + ' dias úteis adiantada' : 'no ritmo previsto');
     page.append(
       h('header', { class: 'stack', id: 'cabecalho' },
+        cfg.empresa ? h('div', { class: 'eyebrow' }, cfg.empresa + ' · Acompanhamento de obra') : '',
         h('div', { class: 'row between' }, h('h1', null, cfg.nome), K.pill(st.situacao)),
         h('p', { class: 'muted small' }, [cfg.cliente, cfg.endereco, 'Período ' + K.br(cfg.inicio) + ' a ' + K.br(cfg.termino) + ' (' + st.diasTotal + ' dias úteis)'].filter(Boolean).join(' · ')),
         h('p', { style: { maxWidth: '78ch', fontSize: '14px' } },
@@ -109,9 +111,9 @@
         kpi('Dias úteis', st.diasDecorridos + ' / ' + st.diasTotal, 'decorridos')),
       h('section', { class: 'grid two', id: 'visao-geral' },
         h('div', { class: 'card', id: 'velocimetro' }, h('h2', null, 'Velocímetro'), h('div', { class: 'chart', id: 'g-gauge' }),
-          h('div', { class: 'legend' }, h('span', null, h('i', { class: 'sw', style: { background: 'var(--gold-2)' } }), 'Executado (ponteiro)'), h('span', null, h('i', { class: 'sw', style: { background: 'var(--fg)', width: '3px', height: '11px' } }), 'Previsto para a data'))),
+          h('div', { class: 'legend' }, h('span', null, h('i', { class: 'sw', style: { background: 'var(--accent-2)' } }), 'Executado (ponteiro)'), h('span', null, h('i', { class: 'sw', style: { background: 'var(--fg)', width: '3px', height: '11px' } }), 'Previsto para a data'))),
         h('div', { class: 'card', id: 'curva-s' }, h('h2', null, 'Curva S — previsto x executado'), h('div', { class: 'chart', id: 'g-curva' }),
-          h('div', { class: 'legend' }, h('span', null, h('i', { class: 'sw', style: { background: 'var(--fg-3)' } }), 'Previsto'), h('span', null, h('i', { class: 'sw', style: { background: 'var(--gold-2)' } }), 'Executado')))));
+          h('div', { class: 'legend' }, h('span', null, h('i', { class: 'sw', style: { background: 'var(--fg-3)' } }), 'Previsto'), h('span', null, h('i', { class: 'sw', style: { background: 'var(--accent-2)' } }), 'Executado')))));
     requestAnimationFrame(() => { desenharGauge(document.getElementById('g-gauge'), st); desenharCurva(document.getElementById('g-curva'), st); });
     // Visão do cliente termina na curva S; o detalhamento abaixo é só da construtora e da equipe.
     if (papel() === 'cliente') return;
@@ -208,7 +210,7 @@
     const arc = d3.arc().innerRadius(R - th).outerRadius(R).cornerRadius(2);
     const g = svg.append('g').attr('transform', `translate(${W / 2},${cy})`);
     g.append('path').attr('d', arc({ startAngle: ang(0), endAngle: ang(100) })).style('fill', 'var(--line)');
-    if (st.executado > 0) g.append('path').attr('d', arc({ startAngle: ang(0), endAngle: ang(st.executado) })).style('fill', 'var(--gold)');
+    if (st.executado > 0) g.append('path').attr('d', arc({ startAngle: ang(0), endAngle: ang(st.executado) })).style('fill', 'var(--accent)');
     for (const v of [25, 50, 75]) { const [tx, ty] = pt(v, R + 16); g.append('text').attr('x', tx).attr('y', ty + 4).attr('text-anchor', 'middle').text(v + '%'); }
     g.append('text').attr('x', -(R - th / 2)).attr('y', 16).attr('text-anchor', 'middle').text('0%');
     g.append('text').attr('x', R - th / 2).attr('y', 16).attr('text-anchor', 'middle').text('100%');
@@ -216,7 +218,7 @@
     g.append('line').attr('x1', p1x).attr('y1', p1y).attr('x2', p2x).attr('y2', p2y).style('stroke', 'var(--fg)').style('stroke-width', 3).style('stroke-linecap', 'round');
     const [nx, ny] = pt(st.executado, R - th - 10);
     g.append('line').attr('x1', 0).attr('y1', 0).attr('x2', nx).attr('y2', ny).style('stroke', 'var(--fg)').style('stroke-width', 4).style('stroke-linecap', 'round');
-    g.append('circle').attr('r', 8).style('fill', 'var(--fg)'); g.append('circle').attr('r', 3).style('fill', 'var(--gold)');
+    g.append('circle').attr('r', 8).style('fill', 'var(--fg)'); g.append('circle').attr('r', 3).style('fill', 'var(--accent)');
     g.append('text').attr('y', 44).attr('text-anchor', 'middle').style('font-size', Math.round(W * 0.09) + 'px').style('font-weight', 600).style('fill', 'var(--fg)').text(K.pct(st.executado));
     g.append('text').attr('y', 62).attr('text-anchor', 'middle').text('executado · previsto ' + K.pct(st.previsto));
   }
@@ -240,10 +242,10 @@
     svg.append('path').attr('d', ln(rows.map((r) => ({ t: r.t, v: r.previsto })))).style('fill', 'none').style('stroke', 'var(--fg-3)').style('stroke-width', 2).style('stroke-dasharray', '6 4');
     const ex = rows.filter((r) => r.executado != null);
     if (ex.length) {
-      svg.append('path').attr('d', d3.area().x((r) => x(r.t)).y0(H - m.b).y1((r) => y(r.executado))(ex)).style('fill', 'var(--gold)').style('opacity', 0.16);
-      svg.append('path').attr('d', ln(ex.map((r) => ({ t: r.t, v: r.executado })))).style('fill', 'none').style('stroke', 'var(--gold-2)').style('stroke-width', 2.5);
+      svg.append('path').attr('d', d3.area().x((r) => x(r.t)).y0(H - m.b).y1((r) => y(r.executado))(ex)).style('fill', 'var(--accent)').style('opacity', 0.16);
+      svg.append('path').attr('d', ln(ex.map((r) => ({ t: r.t, v: r.executado })))).style('fill', 'none').style('stroke', 'var(--accent-2)').style('stroke-width', 2.5);
       const last = ex[ex.length - 1];
-      svg.append('circle').attr('cx', x(last.t)).attr('cy', y(last.executado)).attr('r', 4.5).style('fill', 'var(--gold)').style('stroke', 'var(--gold-2)').style('stroke-width', 2);
+      svg.append('circle').attr('cx', x(last.t)).attr('cy', y(last.executado)).attr('r', 4.5).style('fill', 'var(--accent)').style('stroke', 'var(--accent-2)').style('stroke-width', 2);
     }
     const tip = h('div', { class: 'tip', hidden: true }); el.append(tip);
     const dot = svg.append('circle').attr('r', 4).style('fill', 'var(--fg)').style('display', 'none');
@@ -269,7 +271,7 @@
       const g = S.m.agrupar(ss, 'etapa')[0];
       const det = h('details', { class: 'card flush' });
       det.append(h('summary', { class: 'card-h', style: { cursor: 'pointer', listStyle: 'none' } },
-        h('div', { class: 'row', style: { minWidth: 0, flex: 1 } }, K.statusIcon(g && g.executado >= 99.95 ? 'done' : g && g.executado > 0 ? 'half' : 'dash', g && g.executado >= 99.95 ? 'var(--ok)' : 'var(--gold-2)'),
+        h('div', { class: 'row', style: { minWidth: 0, flex: 1 } }, K.statusIcon(g && g.executado >= 99.95 ? 'done' : g && g.executado > 0 ? 'half' : 'dash', g && g.executado >= 99.95 ? 'var(--ok)' : 'var(--accent-2)'),
           h('span', { class: 'mono faint' }, e.codigo), h('strong', { style: { minWidth: 0 } }, e.nome), h('span', { class: 'tag' }, e.grupo || '—')),
         h('div', { class: 'row small muted' }, K.dm(g ? g.inicio : e.inicio) + ' → ' + K.dm(g ? g.termino : e.termino), h('span', null, 'peso ' + K.pct(g ? g.peso : 0)), g ? K.pill(g.situacao) : '')));
       const tb = h('tbody');
@@ -302,9 +304,9 @@
       if (f.mostrar === 'previstos' && !S.pend.has(s.id) && (s.inicio > f.data || cur >= 100)) continue;
       n++;
       const box = h('input', { class: 'input', type: 'number', min: 0, max: 100, step: 5, id: 'v-' + s.id, inputmode: 'numeric', 'aria-label': 'Novo percentual de ' + s.descricao + ' em ' + s.ambiente, style: { width: '76px', textAlign: 'right' }, value: S.pend.has(s.id) ? S.pend.get(s.id) : cur });
-      const marca = () => { const v = Number(box.value); if (box.value !== '' && v >= 0 && v <= 100 && v !== cur) { S.pend.set(s.id, v); box.style.borderColor = 'var(--gold-2)'; box.style.background = 'var(--gold-soft)'; } else { S.pend.delete(s.id); box.style.borderColor = ''; box.style.background = ''; } barraSalvar(); };
+      const marca = () => { const v = Number(box.value); if (box.value !== '' && v >= 0 && v <= 100 && v !== cur) { S.pend.set(s.id, v); box.style.borderColor = 'var(--accent-2)'; box.style.background = 'var(--accent-soft)'; } else { S.pend.delete(s.id); box.style.borderColor = ''; box.style.background = ''; } barraSalvar(); };
       box.addEventListener('input', marca);
-      if (S.pend.has(s.id)) { box.style.borderColor = 'var(--gold-2)'; box.style.background = 'var(--gold-soft)'; }
+      if (S.pend.has(s.id)) { box.style.borderColor = 'var(--accent-2)'; box.style.background = 'var(--accent-soft)'; }
       const chips = h('div', { class: 'row', style: { gap: '4px', flexWrap: 'nowrap' } }, [25, 50, 75, 100].map((v) => h('button', { class: 'btn sm', type: 'button', onclick: () => { box.value = v; marca(); } }, v + '%')));
       tb.append(h('tr', null, h('td', null, h('div', null, s.ambiente), h('div', { class: 'small faint mono' }, s.etapa)), h('td', { class: 'w' }, s.descricao, h('div', { class: 'small faint' }, K.dm(s.inicio) + ' a ' + K.dm(s.termino))),
         h('td', { class: 'n' }, K.pct(cur, 0)), h('td', { class: 'n' }, box), h('td', null, chips)));
@@ -348,79 +350,17 @@
   function nomeDe(id) { if (!id) return '—'; if (S.nomes[id] != null) return S.nomes[id] || 'Equipe'; S.nomes[id] = ''; (async () => { try { const u = K.cap.user; if (!u || !u.profiles) return; const ps = await u.profiles([id]); S.nomes[id] = (ps[id] && ps[id].name) || 'Equipe'; renderDados(); } catch (e) { /* sem nome */ } })(); return 'Equipe'; }
   const sel = (id, opts, val, on) => { const s = h('select', { class: 'input', id }); for (const [v, t] of opts) s.append(h('option', { value: v }, t)); s.value = val; s.addEventListener('change', () => on(s.value)); return s; };
 
-  // ============================================================ DIÁRIO (RDO)
+  // ============================================================ DIÁRIO (fotos e mostruário em diario.js)
   S.rdoData = K.today();
-  const CLIMA = ['Bom', 'Nublado', 'Chuva fraca', 'Chuva forte', 'Impraticável'];
-  function vDiario(c) {
-    const page = h('div', { class: 'page' }); c.append(page);
-    const id = 'rdo-' + S.rdoData;
-    const doc = S.interno[id] || {};
-    const anterior = Object.keys(S.interno).filter((k) => k.startsWith('rdo-') && k < id).sort().pop();
-    const efetivo = (doc.efetivo || (anterior && S.interno[anterior].efetivo) || [{ empresa: '', funcao: '', qtd: '' }]).map((r) => Object.assign({}, r));
-    const lancDia = S.medicoes.filter((m) => m.data === S.rdoData);
-    const sug = [];
-    if (S.m) for (const m of lancDia) for (const [sid, v] of Object.entries(m.valores || {})) { const s = S.m.servicos.find((x) => x.id === sid); if (s) sug.push(s.ambiente + ' – ' + s.descricao + ': ' + v + '%'); }
-    page.append(h('div', { class: 'row between' }, h('h1', null, 'Diário de obra'), h('div', { class: 'row' },
-      h('input', { class: 'input', type: 'date', id: 'rdo-data', value: S.rdoData, style: { width: '160px' }, onchange: (e) => { S.rdoData = e.target.value || K.today(); render(); } }),
-      h('button', { class: 'btn', type: 'button', onclick: () => exportarRdo(id) }, icon('download'), 'PDF'))),
-      h('p', { class: 'small faint' }, 'Registro diário da obra (clima, efetivo, atividades e ocorrências). Fica só para a construtora e a equipe; o cliente não vê.'));
-    const f = h('form', { class: 'stack lg', id: 'rdo-form' });
-    const climaSel = (k, v) => sel('rdo-' + k, CLIMA.map((x) => [x, x]), v || 'Bom', () => {});
-    const efTb = h('tbody');
-    const linhaEf = (r) => { const tr = h('tr', null, h('td', null, h('input', { class: 'input', 'data-k': 'empresa', value: r.empresa || '', placeholder: 'Empresa' })), h('td', null, h('input', { class: 'input', 'data-k': 'funcao', value: r.funcao || '', placeholder: 'Função' })), h('td', null, h('input', { class: 'input', 'data-k': 'qtd', type: 'number', min: 0, value: r.qtd ?? '', style: { width: '80px' } })), h('td', null, h('button', { class: 'btn ghost sm', type: 'button', 'aria-label': 'Remover linha', onclick: () => tr.remove() }, icon('x')))); efTb.append(tr); };
-    efetivo.forEach(linhaEf);
-    f.append(
-      h('div', { class: 'card form' }, h('label', { class: 'field' }, h('span', null, 'Clima — manhã'), climaSel('manha', doc.clima && doc.clima.manha)), h('label', { class: 'field' }, h('span', null, 'Clima — tarde'), climaSel('tarde', doc.clima && doc.clima.tarde)),
-        h('label', { class: 'field' }, h('span', null, 'Condição de trabalho'), sel('rdo-cond', [['Praticável', 'Praticável'], ['Parcialmente praticável', 'Parcialmente praticável'], ['Impraticável', 'Impraticável']], doc.condicao || 'Praticável', () => {}))),
-      h('div', { class: 'card flush' }, h('div', { class: 'card-h' }, h('h2', null, 'Efetivo'), h('button', { class: 'btn sm', type: 'button', onclick: () => linhaEf({}) }, icon('plus'), 'Linha')),
-        h('div', { class: 'tw' }, h('table', { class: 't' }, h('thead', null, h('tr', null, ['Empresa', 'Função', 'Qtd.', ''].map((t) => h('th', null, t)))), efTb))),
-      h('label', { class: 'field' }, h('span', null, 'Atividades executadas'), h('textarea', { class: 'input', id: 'rdo-ativ', rows: 5 }, doc.atividades || sug.join('\n'))),
-      h('label', { class: 'field' }, h('span', null, 'Ocorrências (atrasos, acidentes, falta de material, interferências)'), h('textarea', { class: 'input', id: 'rdo-ocor', rows: 3 }, doc.ocorrencias || '')),
-      h('label', { class: 'field' }, h('span', null, 'Visitas e observações'), h('textarea', { class: 'input', id: 'rdo-obs', rows: 3 }, doc.observacoes || '')),
-      h('div', { class: 'row end' }, doc.salvo_em ? h('span', { class: 'small faint' }, 'Salvo ' + K.quando(doc.salvo_em) + ' por ' + nomeDe(doc.autor)) : '', h('button', { class: 'btn primary', type: 'submit' }, icon('check'), 'Salvar diário de ' + K.br(S.rdoData))));
-    f.addEventListener('submit', async (ev) => {
-      ev.preventDefault();
-      const ef = [...efTb.querySelectorAll('tr')].map((tr) => Object.fromEntries([...tr.querySelectorAll('input')].map((i) => [i.dataset.k, i.dataset.k === 'qtd' ? (i.value === '' ? null : Number(i.value)) : i.value.trim()]))).filter((r) => r.empresa || r.funcao || r.qtd);
-      const body = { data: S.rdoData, clima: { manha: f.querySelector('#rdo-manha').value, tarde: f.querySelector('#rdo-tarde').value }, condicao: f.querySelector('#rdo-cond').value, efetivo: ef,
-        atividades: f.querySelector('#rdo-ativ').value.slice(0, 20000), ocorrencias: f.querySelector('#rdo-ocor').value.slice(0, 20000), observacoes: f.querySelector('#rdo-obs').value.slice(0, 20000), autor: S.uid, salvo_em: new Date().toISOString() };
-      try { await K.cap.db.doc('interno/' + id).set(body); K.toast('Diário de ' + K.br(S.rdoData) + ' salvo.'); } catch (e) { K.toast(K.dbErro(e), 'bad'); }
-    });
-    page.append(f);
-    const dias = Object.keys(S.interno).filter((k) => k.startsWith('rdo-')).sort().reverse().slice(0, 30);
-    if (dias.length) page.append(h('div', { class: 'card flush' }, h('div', { class: 'card-h' }, h('h2', null, 'Dias registrados')), h('div', { class: 'tw' }, h('table', { class: 't' }, h('tbody', null, dias.map((k) => { const d = S.interno[k]; const tot = (d.efetivo || []).reduce((s, r) => s + (Number(r.qtd) || 0), 0); return h('tr', { style: { cursor: 'pointer' }, onclick: () => { S.rdoData = d.data; render(); } }, h('td', null, K.br(d.data)), h('td', null, (d.clima && d.clima.manha) + ' / ' + (d.clima && d.clima.tarde)), h('td', { class: 'n' }, tot + ' pessoas'), h('td', { class: 'small muted' }, (d.ocorrencias || '').slice(0, 80))); }))))));
-  }
-  const pdfTxt = (s) => String(s == null ? '' : s).replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/[–—]/g, '-').replace(/…/g, '...').replace(/[^\x09\x0A\x0D\x20-\x7E -ÿ]/g, '');
-  async function exportarRdo(id) {
-    const d = S.interno[id];
-    if (!d) { K.toast('Salve o diário antes de gerar o PDF.', 'bad'); return; }
-    try { await K.libs('jspdf', 'autotable'); } catch (e) { K.toast('Não foi possível carregar o gerador de PDF.', 'bad'); return; }
-    const doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' });
-    const W = 210, M = 15;
-    doc.setFillColor(35, 31, 32); doc.rect(0, 0, W, 22, 'F'); doc.setTextColor(233, 212, 57); doc.setFontSize(14); doc.setFont('helvetica', 'bold'); doc.text('RELATÓRIO DIÁRIO DE OBRA', M, 14);
-    doc.setTextColor(255, 255, 255); doc.setFontSize(9); doc.text(pdfTxt(K.br(d.data)), W - M, 14, { align: 'right' });
-    doc.setTextColor(30, 30, 30); doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
-    let y = 32;
-    doc.text(pdfTxt('Obra: ' + (S.cfg ? S.cfg.nome : '')), M, y); y += 5; doc.text(pdfTxt('Endereço: ' + ((S.cfg && S.cfg.endereco) || '')), M, y); y += 5;
-    doc.text(pdfTxt('Clima: manhã ' + d.clima.manha + ' · tarde ' + d.clima.tarde + ' · ' + d.condicao), M, y); y += 4;
-    doc.autoTable({ startY: y + 2, head: [['Empresa', 'Função', 'Qtd.']], body: (d.efetivo || []).map((r) => [pdfTxt(r.empresa), pdfTxt(r.funcao), r.qtd ?? '']), theme: 'grid', styles: { fontSize: 9 }, headStyles: { fillColor: [233, 212, 57], textColor: [35, 31, 32] }, margin: { left: M, right: M } });
-    y = doc.lastAutoTable.finalY + 8;
-    for (const [t, v] of [['Atividades executadas', d.atividades], ['Ocorrências', d.ocorrencias], ['Visitas e observações', d.observacoes]]) {
-      doc.setFont('helvetica', 'bold'); doc.text(pdfTxt(t), M, y); y += 5; doc.setFont('helvetica', 'normal');
-      const lines = doc.splitTextToSize(pdfTxt(v || '—'), W - 2 * M);
-      for (const l of lines) { if (y > 280) { doc.addPage(); y = 20; } doc.text(l, M, y); y += 4.6; }
-      y += 4;
-    }
-    if (y > 260) { doc.addPage(); y = 30; }
-    y = Math.max(y + 10, 255); doc.line(M, y, M + 70, y); doc.line(W - M - 70, y, W - M, y);
-    doc.setFontSize(8); doc.text('Responsável técnico', M, y + 4); doc.text('Encarregado / fiscal', W - M - 70, y + 4);
-    await K.baixar('RDO_' + (S.cfg ? K.slug(S.cfg.codigo || S.cfg.nome) : 'obra') + '_' + d.data + '.pdf', doc.output('arraybuffer'));
-  }
+  S.diario = {};
+  function vDiario(c) { window.ObraDiario.renderEquipe(c, ctx); }
+  function vMostruario(c) { window.ObraDiario.renderCliente(c, ctx); }
 
   // ============================================================ COMPARTILHAR
   function vCompartilhar(c) {
     c.append(h('div', { class: 'page', style: { maxWidth: '760px' } },
       h('h1', null, 'Link do cliente'),
-      h('p', { class: 'muted' }, 'O cliente usa o mesmo endereço deste app. Quem só tem permissão de leitura vê apenas o topo do Painel: situação da obra, previsto x executado, desvio, atraso em dias úteis, término projetado, velocímetro e curva S. Tabelas de etapas, atrasos, ambientes, marcos e programação ficam só para a construtora e a equipe. Lançamentos, diário, custos e configuração ficam ocultos e o banco recusa a leitura desses dados para ele.'),
+      h('p', { class: 'muted' }, 'O cliente usa o mesmo endereço deste app. Quem só tem permissão de leitura vê o topo do Painel (situação da obra, previsto x executado, desvio, atraso em dias úteis, término projetado, velocímetro e curva S) e o Diário da obra (o que foi feito em cada dia, quem esteve na obra e as fotos marcadas como visíveis). Tabelas de etapas, atrasos, ambientes, marcos, programação, ocorrências, observações e fotos internas ficam só para a construtora e a equipe; o banco recusa esses dados ao cliente. Lançamentos, diário, custos e configuração ficam ocultos e o banco recusa a leitura desses dados para ele.'),
       h('div', { class: 'card stack' }, h('h2', null, 'Como compartilhar'),
         h('ol', { class: 'stack', style: { paddingLeft: '18px', margin: 0 } },
           h('li', null, 'No claude.ai, abra este app e clique em Compartilhar.'),
@@ -432,7 +372,7 @@
 
   // ============================================================ CONFIGURAÇÃO
   function vConfig(c) { if (window.ObraConfig) window.ObraConfig.render(c, ctx); else c.textContent = 'Módulo de configuração não carregou.'; }
-  const ctx = { S, render, irPara, recalcular };
+  const ctx = { S, render, irPara, recalcular, sel: (...a) => sel(...a), nomeDe: (id) => nomeDe(id) };
 
   // ============================================================ início
   shell();
@@ -446,8 +386,9 @@
   const assinarInterno = () => db.collection('interno').onSnapshot((q) => { S.interno = Object.fromEntries(q.docs.map((d) => [d.id, d.data()])); if (S.view === 'diario' || S.view === 'config') renderDados(); }, () => {});
   if (!admin) { try { const a = await db.doc('interno/acesso').get(); if (a.exists) S.role = 'equipe'; } catch (e) { /* leitor */ } }
   if (S.role !== 'cliente') assinarInterno();
-  db.doc('obra/config').onSnapshot((s) => { S.cfg = s.exists ? s.data() : null; if (S.cfg && S.cfg.inicio && S.ref < S.cfg.inicio && !S.refManual) { /* mantém hoje */ } recalcular(); renderDados(); }, () => {});
+  db.doc('obra/config').onSnapshot((s) => { S.cfg = s.exists ? s.data() : null; K.aplicarCor(S.cfg && S.cfg.cor); recalcular(); renderDados(); }, () => {});
   db.collection('etapas').onSnapshot((q) => { S.etapas = q.docs.map((d) => Object.assign({ _id: d.id }, d.data())).sort((a, b) => (a.ordem ?? 0) - (b.ordem ?? 0) || String(a.codigo).localeCompare(String(b.codigo), 'pt-BR', { numeric: true })); recalcular(); renderDados(); }, () => {});
+  db.collection('diario').orderBy('data', 'desc').limit(400).onSnapshot((q) => { S.diario = Object.fromEntries(q.docs.map((d) => [d.id, d.data()])); if (S.view === 'diario' || S.view === 'mostruario') renderDados(); }, () => {});
   db.collection('medicoes').orderBy('data').limit(1000).onSnapshot((q) => { S.medicoes = q.docs.map((d) => Object.assign({ _id: d.id }, d.data())); recalcular(); renderDados(); }, () => {});
   const v0 = (location.hash || '').slice(1);
   S.view = VIEWS[v0] && pode(v0) ? v0 : 'painel';

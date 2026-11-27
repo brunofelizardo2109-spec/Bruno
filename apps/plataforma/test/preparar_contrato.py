@@ -1,6 +1,6 @@
 """Gera modelos/contrato.docx com tags {{...}} a partir de templates/contrato_modelo.docx.
 
-Troca run a run (cada marcador [..] do modelo Kasap está num run só), então negrito e
+Troca run a run (cada marcador [..] do modelo original está num run só), então negrito e
 fonte de cada trecho ficam como estavam. Dados pessoais do representante da empresa
 (RG, CPF, estado civil) saem do arquivo e viram {{empresa_representante_qualificacao}}:
 ficam só na configuração do app, com leitura restrita a editores.

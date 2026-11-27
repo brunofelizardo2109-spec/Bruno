@@ -7,7 +7,7 @@ const LAB = process.env.LAB, OUT = process.env.OUT;
 global.PizZip = require(LAB + '/node_modules/pizzip');
 const X = require('../lib/xlsx-engine.js');
 const ROOT = path.resolve(__dirname, '..');
-const RULES = [{ path: '', read: 'view', write: 'admin' }, { path: 'medicoes', read: 'view', write: 'interact' }, { path: 'interno', read: 'interact', write: 'interact' }];
+const RULES = [{ path: '', read: 'view', write: 'admin' }, { path: 'medicoes', read: 'view', write: 'interact' }, { path: 'diario', read: 'view', write: 'interact' }, { path: 'miniaturas', read: 'view', write: 'interact' }, { path: 'fotos', read: 'view', write: 'interact' }, { path: 'interno', read: 'interact', write: 'interact' }];
 const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); if (!c) process.exitCode = 1; };
 
 // arquivos de entrada
@@ -107,8 +107,24 @@ const IA = `window.iaObra = function (p) {
   await p.fill('#rdo-form tbody tr input[data-k="empresa"]', 'Construtora Teste');
   await p.fill('#rdo-form tbody tr input[data-k="qtd"]', '6');
   await p.fill('#rdo-ocor', 'Falta de argamassa pela manhã — entrega às 14h.');
+  await p.fill('#rdo-ativ', 'Demolição do piso da cozinha concluída; início da hidráulica do banho social.');
   await p.click('#rdo-form button[type=submit]');
+  await p.waitForTimeout(400);
+  console.log('C2) Fotos');
+  await p.click('#aba-fotos'); await p.waitForSelector('#foto-in', { state: 'attached' });
+  await p.fill('#foto-leg', 'Cozinha após a demolição');
+  await p.setInputFiles('#foto-in', [path.join(OUT, 'foto1.jpg'), path.join(OUT, 'foto2.jpg')]);
+  await p.waitForFunction(() => [...window.__STORE.keys()].filter((k) => k.startsWith('fotos/')).length === 2, null, { timeout: 20000 });
   await p.waitForTimeout(300);
+  await p.uncheck('#foto-vis'); await p.fill('#foto-leg', 'Trinca na parede (interno)');
+  await p.setInputFiles('#foto-in', path.join(OUT, 'foto3.png'));
+  await p.waitForFunction(() => [...window.__STORE.keys()].filter((k) => k.startsWith('interno/fotos/itens/')).length === 1, null, { timeout: 20000 });
+  await p.waitForTimeout(400);
+  const fst = await p.evaluate(() => { const st = window.__STORE; const fotos = [...st.keys()].filter((k) => k.startsWith('fotos/')).map((k) => st.get(k)); const mini = st.get('miniaturas/2027-02-10') || { itens: {} }; return { n: fotos.length, maior: Math.max(...fotos.map((f) => f.img.length)), dims: fotos.map((f) => f.w + 'x' + f.h), mini: Object.keys(mini.itens).length, miniMax: Math.max(...Object.values(mini.itens).map((x) => x.t.length)), temFotos: st.get('diario/2027-02-10').tem_fotos }; });
+  ok(fst.n === 2 && fst.mini === 2 && fst.temFotos, '2 fotos visíveis gravadas com miniaturas (' + fst.dims.join(', ') + ')');
+  ok(fst.maior <= 190000 && fst.miniMax <= 16000, 'fotos comprimidas: maior ' + Math.round(fst.maior / 1024) + ' KB, miniatura até ' + Math.round(fst.miniMax / 1024) + ' KB (limite do documento: 256 KB)');
+  await p.screenshot({ path: path.join(OUT, 'obra-fotos.png'), fullPage: true });
+  await p.click('#aba-registro'); await p.waitForTimeout(200);
   await p.click('button:has-text("PDF")');
   await p.waitForTimeout(1500);
   const dls = await p.evaluate(() => window.__DOWNLOADS.map((d) => d.filename + ' ' + d.size));
@@ -133,7 +149,7 @@ const IA = `window.iaObra = function (p) {
   const Cl = await abrir('view', seed);
   await Cl.page.waitForSelector('#indicadores', { timeout: 15000 }); await Cl.page.waitForTimeout(500);
   const navC = await Cl.page.$$eval('.side .nav', (n) => n.map((x) => x.textContent.trim()));
-  ok(navC.join('|') === 'Painel', 'cliente vê só: ' + navC.join(', '));
+  ok(navC.join('|') === 'Painel|Diário da obra', 'cliente vê: ' + navC.join(', '));
   const vaz = await Cl.page.evaluate(async () => { const db = await window.claude.use('db'); const a = await db.doc('interno/custos').get(); const b = await db.collection('interno').get(); let w = 'gravou'; try { await db.collection('medicoes').add({ data: '2027-01-01', valores: {} }); } catch (e) { w = e.code; } return { custos: a.exists, interno: b.size, w }; });
   ok(!vaz.custos && vaz.interno === 0, 'cliente não lê custos nem diário (interno)');
   ok(vaz.w === 'invalid_argument', 'cliente não grava lançamentos');
@@ -143,6 +159,17 @@ const IA = `window.iaObra = function (p) {
   await Cl.page.screenshot({ path: path.join(OUT, 'obra-cliente.png'), fullPage: false });
   const secC = await Cl.page.evaluate(() => ['indicadores', 'velocimetro', 'curva-s', 'etapas', 'atrasados', 'ambientes', 'marcos', 'proximos', 'como-calcula'].filter((id) => document.getElementById(id)));
   ok(secC.join('|') === 'indicadores|velocimetro|curva-s', 'visão do cliente termina na curva S (' + secC.join(', ') + ')');
+  await Cl.page.click('.nav:has-text("Diário da obra")'); await Cl.page.waitForSelector('#dia-2027-02-10', { timeout: 10000 }); await Cl.page.waitForTimeout(600);
+  const mostr = await Cl.page.evaluate(() => { const c = document.getElementById('dia-2027-02-10'); return { txt: c.textContent, imgs: c.querySelectorAll('.foto img').length }; });
+  ok(/Demolição do piso da cozinha/.test(mostr.txt) && /Construtora Teste/.test(mostr.txt) && mostr.imgs === 2, 'diário do cliente: o que foi feito, quem esteve na obra e 2 fotos');
+  ok(!/argamassa|Trinca/.test(mostr.txt), 'ocorrência e foto interna não aparecem para o cliente');
+  const intF = await Cl.page.evaluate(async () => { const db = await window.claude.use('db'); const q = await db.collection('interno/fotos/itens').get(); const m = await db.doc('interno/fotos/miniaturas/2027-02-10').get(); return q.size + (m.exists ? 1 : 0); });
+  ok(intF === 0, 'banco recusa ao cliente as fotos internas');
+  await Cl.page.click('#dia-2027-02-10 .foto-btn'); await Cl.page.waitForTimeout(500);
+  const big = await Cl.page.evaluate(() => { const i = document.querySelector('.modal img'); return i ? i.naturalWidth : 0; });
+  ok(big >= 1000, 'foto ampliada carrega a versão completa (' + big + ' px de largura)');
+  await Cl.page.keyboard.press('Escape');
+  await Cl.page.screenshot({ path: path.join(OUT, 'obra-cliente-diario.png'), fullPage: true });
   ok(Cl.erros.length === 0, 'sem erros de JavaScript (cliente)' + (Cl.erros.length ? ': ' + Cl.erros.slice(0, 3).join(' | ') : ''));
 
   console.log('F) Celular e tema escuro');

@@ -23,7 +23,7 @@
   // ------------------------------------------------------------ status
   const COLS = [
     ['cotacao', 'Em cotação', 'dash', 'var(--fg-3)'], ['aguardando', 'Aguardando fornecedor', 'half', 'var(--warn)'], ['aprovacao', 'Aguardando aprovação', 'three', 'var(--info)'],
-    ['oc', 'OC emitida', 'three', 'var(--gold-2)'], ['contrato', 'Contrato', 'three', 'var(--gold-2)'], ['concluida', 'Concluídas', 'done', 'var(--ok)'],
+    ['oc', 'OC emitida', 'three', 'var(--accent-2)'], ['contrato', 'Contrato', 'three', 'var(--accent-2)'], ['concluida', 'Concluídas', 'done', 'var(--ok)'],
   ];
   function statusDe(c) {
     const a = S.aprov[c._id];
@@ -58,14 +58,14 @@
     const nv = (k, nome, ic, extra) => h('button', { class: 'nav', type: 'button', 'aria-current': S.view === k && !(k === 'quadro' && S.fs) ? 'page' : null, onclick: () => { S.fs = ''; irPara(k); } }, icon(ic), nome, extra || '');
     const contagem = (st) => S.cotacoes.filter((c) => (!S.filtro || c.obra_id === S.filtro) && statusDe(c) === st).length;
     const side = h('aside', { class: 'side' },
-      h('div', { class: 'brand' }, h('span', { class: 'brand-mark' }, 'K'), h('div', null, 'Suprimentos', h('small', null, S.empresa.razao_social || 'Configure a empresa'))),
+      h('div', { class: 'brand' }, h('span', { class: 'brand-mark' }, icon('quadro')), h('div', null, 'Suprimentos', h('small', null, S.empresa.razao_social || 'Configure a empresa'))),
       nv('quadro', 'Quadro de cotações', 'quadro', h('span', { class: 'count' }, String(S.cotacoes.filter((c) => !S.filtro || c.obra_id === S.filtro).length))),
       S.owner ? h('button', { class: 'nav', type: 'button', 'aria-current': S.view === 'quadro' && S.fs === 'aprovacao' ? 'page' : null, onclick: () => { S.fs = 'aprovacao'; irPara('quadro'); } }, icon('check'), 'Para eu aprovar', h('span', { class: 'count' }, String(contagem('aprovacao')))) : '',
       nv('modelos', 'Modelos', 'modelo'), nv('empresa', 'Empresa', 'empresa'),
       h('div', { class: 'nav-sec' }, 'Obras', h('button', { class: 'btn ghost sm icon-btn', type: 'button', 'aria-label': 'Nova obra', onclick: () => editarObra(null) }, icon('plus'))),
       h('button', { class: 'nav', type: 'button', 'aria-current': !S.filtro && S.view === 'quadro' ? 'page' : null, onclick: () => { S.filtro = ''; irPara('quadro'); } }, h('span', { class: 'dot', style: { background: 'var(--fg-3)' } }), 'Todas as obras'),
       S.obras.map((o) => h('div', { class: 'row', style: { gap: 0, flexWrap: 'nowrap' } },
-        h('button', { class: 'nav', type: 'button', 'aria-current': S.filtro === o._id && S.view === 'quadro' ? 'page' : null, onclick: () => { S.filtro = o._id; irPara('quadro'); } }, h('span', { class: 'dot', style: { background: o.cor || 'var(--gold-2)' } }), h('span', { style: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, (o.codigo ? o.codigo + ' · ' : '') + o.nome)),
+        h('button', { class: 'nav', type: 'button', 'aria-current': S.filtro === o._id && S.view === 'quadro' ? 'page' : null, onclick: () => { S.filtro = o._id; irPara('quadro'); } }, h('span', { class: 'dot', style: { background: o.cor || 'var(--accent-2)' } }), h('span', { style: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, (o.codigo ? o.codigo + ' · ' : '') + o.nome)),
         h('button', { class: 'btn ghost sm icon-btn', type: 'button', 'aria-label': 'Editar ' + o.nome, onclick: () => editarObra(o) }, icon('config')))),
       h('div', { class: 'side-foot' }, h('span', { class: 'pill plain' }, S.owner ? 'Dono · aprova' : S.editor ? 'Editor' : 'Equipe')));
     const obra = obraDe(S.filtro);
@@ -116,7 +116,7 @@
     return h('button', { class: 'kcard', type: 'button', onclick: () => abrir(x._id) },
       h('div', { class: 'row between' }, h('span', { class: 'id' }, 'PC ' + (x.numero || '—')), st === 'reprovada' ? K.pill('Reprovada', 'bad') : x.override ? K.pill('Com ressalva', 'warn') : ''),
       h('div', { class: 'ttl' }, x.servico || 'Sem título'),
-      h('div', { class: 'meta' }, o ? h('span', { class: 'tag' }, h('span', { class: 'dot', style: { background: o.cor || 'var(--gold-2)', width: '7px', height: '7px', borderRadius: '2px', marginRight: '5px' } }), o.codigo || o.nome) : '',
+      h('div', { class: 'meta' }, o ? h('span', { class: 'tag' }, h('span', { class: 'dot', style: { background: o.cor || 'var(--accent-2)', width: '7px', height: '7px', borderRadius: '2px', marginRight: '5px' } }), o.codigo || o.nome) : '',
         h('span', null, (x.fornecedores || []).length + '/3 orç.'), x.rodada > 1 ? h('span', null, 'rodada ' + x.rodada) : '', nDiv ? h('span', { style: { color: 'var(--warn)' } }, nDiv + ' diverg.') : '',
         x.oc ? h('span', { class: 'mono' }, 'OC ' + x.oc.numero) : '', t ? h('span', { class: 'val' }, K.brl(t)) : ''));
   }
@@ -154,7 +154,7 @@
     const st = statusDe(c), o = obraDe(c.obra_id);
     const stNome = { cotacao: 'Em cotação', aguardando: 'Aguardando fornecedor', aprovacao: 'Aguardando aprovação', oc: 'OC emitida', contrato: 'Contrato', concluida: 'Concluída', reprovada: 'Reprovada' }[st];
     D.head.replaceChildren(h('span', { class: 'mono faint' }, 'PC ' + (c.numero || '—')), h('strong', { style: { flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, c.servico),
-      K.pill(stNome, { aguardando: 'warn', aprovacao: 'info', oc: 'gold', contrato: 'gold', concluida: 'ok', reprovada: 'bad' }[st] || ''),
+      K.pill(stNome, { aguardando: 'warn', aprovacao: 'info', oc: 'accent', contrato: 'accent', concluida: 'ok', reprovada: 'bad' }[st] || ''),
       (S.editor || S.owner) ? h('button', { class: 'btn ghost sm icon-btn', type: 'button', 'aria-label': 'Apagar cotação', onclick: () => apagar(c) }, icon('trash')) : '',
       h('button', { class: 'btn ghost icon-btn', type: 'button', 'aria-label': 'Fechar', onclick: () => D.close() }, icon('x')));
     const b = D.body; const scroll = b.scrollTop; b.replaceChildren();
@@ -200,7 +200,7 @@
       const ref = (c.referencia || 0) === idx;
       box.append(h('div', { class: 'file', style: { alignItems: 'flex-start' } },
         h('input', { type: 'radio', name: 'ref-' + c._id, 'aria-label': 'Usar ' + f.nome + ' como referência', checked: ref, disabled: travado || fs.length < 2, onchange: async () => { await hist(c, 'Referência: ' + f.nome, { referencia: idx, equalizacao: null, atualizado_em: agora() }); } }),
-        h('div', { style: { minWidth: 0, flex: 1 } }, h('div', { class: 'row', style: { gap: '6px' } }, h('strong', null, f.nome), ref ? K.pill('Referência', 'gold') : '', f.extraido_em ? '' : K.pill('não analisado', 'plain')),
+        h('div', { style: { minWidth: 0, flex: 1 } }, h('div', { class: 'row', style: { gap: '6px' } }, h('strong', null, f.nome), ref ? K.pill('Referência', 'accent') : '', f.extraido_em ? '' : K.pill('não analisado', 'plain')),
           h('div', { class: 'small faint', style: { overflow: 'hidden', textOverflow: 'ellipsis' } }, f.arquivo.nome + ' · ' + f.arquivo.paginas + ' pág. · rodada ' + (f.rodada || 1) + (f.total ? ' · ' + K.brl(f.total) : ''))),
         travado ? '' : h('label', { class: 'btn sm', for: 'sub-' + c._id + '-' + idx }, icon('upload'), 'Revisado', h('input', { type: 'file', id: 'sub-' + c._id + '-' + idx, accept: '.pdf', hidden: true, onchange: (e) => { if (e.target.files[0]) adicionarPdf(c, e.target.files[0], idx); } })),
         travado ? '' : h('button', { class: 'btn ghost sm icon-btn', type: 'button', 'aria-label': 'Remover ' + f.nome, onclick: () => removerForn(c, idx) }, icon('x'))));
@@ -333,7 +333,7 @@
       const ref = idx === eq.ref; const r = (eq.resultado || {})[idx];
       const checks = (ext[idx] && ext[idx].checks) || [];
       const card = h('div', { class: 'card stack', style: { padding: '12px' } }, h('div', { class: 'row between' }, h('strong', null, f.nome),
-        ref ? K.pill('Referência', 'gold') : r ? (r.equalizado ? K.pill('Equalizado', 'ok') : K.pill(r.divergencias.filter((d) => d.gravidade === 'bloqueante').length + ' divergência(s)', 'bad')) : ''));
+        ref ? K.pill('Referência', 'accent') : r ? (r.equalizado ? K.pill('Equalizado', 'ok') : K.pill(r.divergencias.filter((d) => d.gravidade === 'bloqueante').length + ' divergência(s)', 'bad')) : ''));
       if (r && r.divergencias.length) card.append(h('div', { class: 'tw' }, h('table', { class: 't' }, h('thead', null, h('tr', null, ['Tipo', 'No escopo', 'Na proposta', 'Ajuste'].map((t) => h('th', null, t)))),
         h('tbody', null, r.divergencias.map((d) => h('tr', null, h('td', null, h('span', { class: 'pill ' + (d.gravidade === 'bloqueante' ? 'bad' : 'warn') }, TIPO[d.tipo] || d.tipo)), h('td', null, d.item_referencia || '—'), h('td', null, d.na_proposta || '—'), h('td', { class: 'w' }, d.descricao)))))));
       if (checks.length) card.append(h('ul', { class: 'small', style: { margin: 0, paddingLeft: '18px', color: 'var(--warn)' } }, checks.map((x) => h('li', null, x))));
@@ -345,7 +345,7 @@
     });
     if (c.mapa) return;
     if (eq.equalizado || c.override) {
-      box.append(h('div', { class: 'card stack', style: { borderColor: 'var(--gold-2)' } },
+      box.append(h('div', { class: 'card stack', style: { borderColor: 'var(--accent-2)' } },
         h('p', null, c.override ? 'Seguindo com ressalva registrada: “' + c.override.justificativa + '”. ' : (eq.unica ? '' : 'Os orçamentos estão equalizados. '), h('b', null, 'Posso gerar a planilha de orçamento (mapa de cotação)?')),
         h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'button', onclick: () => gerarMapa(c) }, icon('check'), 'Sim, gerar o mapa'), h('button', { class: 'btn ghost', type: 'button', onclick: () => K.toast('Ok. O mapa fica disponível aqui quando você quiser.') }, 'Agora não'))));
     } else {
@@ -369,14 +369,14 @@
     try { await K.libs('jspdf', 'autotable'); } catch (e) { K.toast('Não foi possível carregar o gerador de PDF.', 'bad'); return; }
     const f = c.fornecedores[idx], r = c.equalizacao.resultado[idx], ex = (S.ext[c._id] || {})[idx] || {}, o = obraDe(c.obra_id);
     const doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' }); const W = 210, M = 16;
-    doc.setFillColor(35, 31, 32); doc.rect(0, 0, W, 20, 'F'); doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(233, 212, 57);
+    doc.setFillColor(...K.PDF.faixa); doc.rect(0, 0, W, 20, 'F'); doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(...K.PDF.faixaTxt);
     doc.text(pdfTxt('SOLICITAÇÃO DE REVISÃO DE PROPOSTA'), M, 13); doc.setTextColor(255, 255, 255); doc.setFontSize(9); doc.text(pdfTxt(S.empresa.razao_social || ''), W - M, 13, { align: 'right' });
     doc.setTextColor(30, 30, 30); doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
     let y = 30;
     for (const l of ['Para: ' + f.nome, 'Pedido: PC ' + c.numero + ' - ' + c.servico, o ? 'Obra: ' + o.nome + (o.endereco ? ' - ' + o.endereco : '') : '', ex.proposta && ex.proposta.numero ? 'Sua proposta: ' + ex.proposta.numero : '', 'Data: ' + hojeBr()].filter(Boolean)) { doc.text(pdfTxt(l), M, y); y += 5.5; }
     y += 2; const intro = doc.splitTextToSize(pdfTxt('Identificamos as seguintes divergências na proposta em relação ao escopo solicitado. Pedimos a revisão dos pontos abaixo e o reenvio da proposta equalizada.'), W - 2 * M); doc.text(intro, M, y); y += intro.length * 5 + 2;
     doc.autoTable({ startY: y, head: [['#', 'Tipo', 'Escopo solicitado', 'Na proposta', 'Ajuste solicitado']], body: r.divergencias.map((d, i) => [i + 1, pdfTxt(TIPO[d.tipo] || d.tipo), pdfTxt(d.item_referencia || '-'), pdfTxt(d.na_proposta || '-'), pdfTxt(d.descricao)]),
-      theme: 'grid', styles: { fontSize: 8.5, cellPadding: 2, valign: 'top' }, headStyles: { fillColor: [233, 212, 57], textColor: [35, 31, 32] }, columnStyles: { 0: { cellWidth: 7 }, 1: { cellWidth: 24 } }, margin: { left: M, right: M } });
+      theme: 'grid', styles: { fontSize: 8.5, cellPadding: 2, valign: 'top' }, headStyles: { fillColor: K.PDF.cab, textColor: K.PDF.cabTxt }, columnStyles: { 0: { cellWidth: 7 }, 1: { cellWidth: 24 } }, margin: { left: M, right: M } });
     y = doc.lastAutoTable.finalY + 10;
     const prazo = new Date(); prazo.setDate(prazo.getDate() + 3);
     doc.text(pdfTxt('Prazo para reenvio: ' + prazo.toLocaleDateString('pt-BR') + '.'), M, y); y += 12;
@@ -531,7 +531,7 @@
       const d = { cliente_nome: o.cliente_nome || '', oc_numero: oc.numero, cliente_cnpj: o.cliente_cnpj || '', cliente_endereco: o.cliente_endereco || o.endereco || '', cliente_inscricao_municipal: o.cliente_inscricao_municipal || '', cliente_issqn: o.cliente_issqn || '', cliente_icms: o.cliente_icms || '',
         data: K.br(oc.emitida_em.slice(0, 10)), cliente_email_financeiro: o.cliente_email_financeiro || '', empresa_razao_social: e.razao_social || '', frete_modalidade: oc.frete > 0 ? 'FOB / frete à parte' : 'CIF (FORNECEDOR)',
         obra_endereco: o.endereco || '', obra_responsavel: o.responsavel || '', obra_responsavel_contato: o.responsavel_contato || '', prazo_entrega: oc.prazo || '(pendente)', condicoes_pagamento: oc.pagamento || '(pendente)',
-        fornecedor_razao_social: oc.fornecedor, controle_interno: 'PC ' + c.numero, fornecedor_endereco: end || P_, fornecedor_cnpj: fo.cnpj && cnpjValido(fo.cnpj) ? fo.cnpj : P_, fornecedor_responsavel: fo.contato || P_, fornecedor_contato: [fo.telefone, fo.email].filter(Boolean).join(' · ') || P_,
+        fornecedor_razao_social: oc.fornecedor, controle_interno: 'PC ' + c.numero, observacao_fiscal: e.observacao_fiscal || '', fornecedor_endereco: end || P_, fornecedor_cnpj: fo.cnpj && cnpjValido(fo.cnpj) ? fo.cnpj : P_, fornecedor_responsavel: fo.contato || P_, fornecedor_contato: [fo.telefone, fo.email].filter(Boolean).join(' · ') || P_,
         desconto: oc.desconto || 0, ipi: 0, frete: oc.frete || 0, outros: 0, icms: 0, parcelas_texto: oc.parcelas_texto || '(pendente — condições acordadas)', itens: oc.itens };
       const r = XlsxEngine.fillTemplate(await modelo('oc'), d, { sheetName: 'OC' + oc.numero });
       await K.baixar(nomeArq('OC' + oc.numero + ' - ' + oc.fornecedor + ' - ' + (o.nome || c.servico) + '.xlsx'), r.bytes);
@@ -614,7 +614,7 @@
       ['item_n, item_descricao, item_unidade, item_quantidade', 'Linha de item (a linha é repetida por item)'], ['item_f1_unit … item_f3_unit', 'Preço unitário de cada fornecedor']],
     oc: [['oc_numero, data', 'Número e data da OC'], ['cliente_nome, cliente_cnpj, cliente_endereco, cliente_email_financeiro', 'Contratante (cliente/obra)'], ['cliente_inscricao_municipal, cliente_issqn, cliente_icms', 'Fiscal'], ['empresa_razao_social', 'Construtora'],
       ['obra_endereco, obra_responsavel, obra_responsavel_contato', 'Entrega'], ['prazo_entrega, condicoes_pagamento, frete_modalidade', 'Condições'], ['fornecedor_razao_social, fornecedor_cnpj, fornecedor_endereco, fornecedor_responsavel, fornecedor_contato', 'Fornecedor'],
-      ['item_n, item_centro_custo, item_descricao, item_quantidade, item_unidade, item_valor_unitario', 'Linha de item'], ['desconto, ipi, frete, outros, icms', 'Valores do rodapé'], ['parcelas_texto', 'Parcelas, uma por linha'], ['controle_interno', 'Nº do pedido']],
+      ['item_n, item_centro_custo, item_descricao, item_quantidade, item_unidade, item_valor_unitario', 'Linha de item'], ['desconto, ipi, frete, outros, icms', 'Valores do rodapé'], ['parcelas_texto', 'Parcelas, uma por linha'], ['controle_interno', 'Nº do pedido'], ['observacao_fiscal', 'Observação fiscal (cadastro da empresa)']],
     contrato: [['contrato_numero, tipo_intervencao, objeto', 'Identificação'], ['empresa_razao_social, empresa_cnpj, empresa_endereco_completo, empresa_representante, empresa_representante_qualificacao', 'Contratante'],
       ['fornecedor_razao_social, fornecedor_cnpj, fornecedor_logradouro, fornecedor_bairro, fornecedor_cep, fornecedor_cidade, fornecedor_uf', 'Contratada'], ['fornecedor_representante, fornecedor_rep_nacionalidade, fornecedor_rep_estado_civil, fornecedor_rep_profissao, fornecedor_rep_rg, fornecedor_rep_cpf', 'Representante da contratada'],
       ['obra_nome, obra_endereco, oc_numero', 'Obra'], ['valor_total, valor_total_extenso, valor_total_contrato', 'Valores'], ['vigencia_inicio, vigencia_termino, execucao_inicio, execucao_termino', 'Prazos'],
@@ -632,7 +632,7 @@
   function vModelos(c) {
     const page = h('div', { class: 'page', style: { maxWidth: '960px' } }); c.append(page);
     page.append(h('h1', null, 'Modelos da empresa'),
-      h('p', { class: 'muted', style: { maxWidth: '75ch' } }, 'O app preenche os modelos da sua empresa com tags no formato {{nome_da_tag}}. Baixe o modelo base, troque logotipo, cláusulas e layout como quiser, mantenha as tags e envie de volta. Sem modelo próprio, o app usa o modelo base.'));
+      h('p', { class: 'muted', style: { maxWidth: '75ch' } }, 'O app preenche os modelos da sua empresa com tags no formato {{nome_da_tag}}. O modelo base é neutro, sem logotipo: baixe, coloque o logotipo da sua empresa, ajuste cláusulas e layout como quiser, mantenha as tags e envie de volta. Sem modelo próprio, o app usa o modelo base.'));
     for (const [tipo, t] of Object.entries(TIPOS)) {
       const m = S.modelos[tipo];
       const card = h('div', { class: 'card stack' }, h('div', { class: 'row between' }, h('div', null, h('h2', null, t.nome), h('p', { class: 'small muted' }, m && m.partes ? 'Modelo da empresa: ' + m.nome + ' · enviado ' + K.quando(m.enviado_em) : 'Usando o modelo base')), m && m.partes ? K.pill('Próprio', 'ok') : K.pill('Base', 'plain')),
@@ -666,14 +666,17 @@
 
   // ============================================================ EMPRESA e OBRAS
   const CAMPOS_EMP = [['razao_social', 'Razão social *'], ['cnpj', 'CNPJ *'], ['endereco_completo', 'Sede (como entra no contrato: "na Rua X, nº, bairro, CEP, cidade/UF")', 'full'], ['cidade', 'Cidade (assinatura)'], ['uf', 'UF'], ['foro', 'Foro (ex.: Belo Horizonte - MG)'],
-    ['representante', 'Representante legal *'], ['representante_qualificacao', 'Qualificação do representante (nacionalidade, estado civil, profissão, RG, CPF)', 'full'], ['sigla_contrato', 'Prefixo do nº do contrato (ex.: KSP)'], ['comprador', 'Comprador padrão'], ['solicitante', 'Solicitante padrão']];
+    ['representante', 'Representante legal *'], ['representante_qualificacao', 'Qualificação do representante (nacionalidade, estado civil, profissão, RG, CPF)', 'full'], ['sigla_contrato', 'Prefixo do nº do contrato (ex.: CT)'], ['comprador', 'Comprador padrão'], ['solicitante', 'Solicitante padrão'],
+    ['observacao_fiscal', 'Observação fiscal impressa na OC (ex.: regime de ICMS do seu estado)', 'full']];
   function vEmpresa(c) {
     const e = S.empresa; const form = h('form', { class: 'form' });
     for (const [k, l, full] of CAMPOS_EMP) form.append(h('label', { class: 'field' + (full ? ' full' : '') }, h('span', null, l), h('input', { class: 'input', name: k, value: e[k] || '', disabled: !(S.editor || S.owner) })));
+    const cor = K.seletorCor('emp-cor', e.cor); cor.name = 'cor'; cor.disabled = !(S.editor || S.owner); cor.addEventListener('change', () => K.aplicarCor(cor.value));
+    form.append(h('label', { class: 'field' }, h('span', null, 'Cor do app'), cor));
     form.append(h('div', { class: 'row end full' }, (S.editor || S.owner) ? h('button', { class: 'btn primary', type: 'submit' }, 'Salvar') : h('span', { class: 'small faint' }, 'Só editores alteram.')));
     form.addEventListener('submit', async (ev) => {
       ev.preventDefault();
-      const d = Object.fromEntries([...form.querySelectorAll('input')].map((i) => [i.name, i.value.trim()]));
+      const d = Object.fromEntries([...form.querySelectorAll('input, select')].map((i) => [i.name, i.value.trim()]));
       if (d.cnpj && !cnpjValido(d.cnpj)) { K.toast('CNPJ inválido (dígito verificador).', 'bad'); return; }
       try { await db().doc('config/empresa').set(d); K.toast('Dados da empresa salvos.'); } catch (err) { K.toast(K.dbErro(err), 'bad'); }
     });
@@ -682,7 +685,7 @@
   const CAMPOS_OBRA = [['nome', 'Nome da obra *'], ['codigo', 'Código (ex.: Obra 44)'], ['endereco', 'Endereço da obra (entrega)', 'full'], ['cliente_nome', 'Cliente / condomínio (contratante da OC)'], ['cliente_cnpj', 'CNPJ/CPF do cliente'],
     ['cliente_endereco', 'Endereço do cliente', 'full'], ['cliente_email_financeiro', 'E-mail do financeiro'], ['cliente_inscricao_municipal', 'Inscrição municipal'], ['cliente_issqn', 'ISSQN (retido/não retido)'], ['cliente_icms', 'ICMS (isento/tributado)'],
     ['responsavel', 'Responsável pelo recebimento'], ['responsavel_contato', 'Contato do responsável']];
-  const CORES = ['#c9a800', '#3b6fd4', '#2f9e62', '#d14343', '#8a5cd1', '#d9822b', '#12939a'];
+  const CORES = ['#5e6ad2', '#3b82c4', '#2f9e62', '#d14343', '#8a5cd1', '#d9822b', '#12939a'];
   function editarObra(o) {
     const form = h('div', { class: 'form' });
     for (const [k, l, full] of CAMPOS_OBRA) form.append(h('label', { class: 'field' + (full ? ' full' : '') }, h('span', null, l), h('input', { class: 'input', name: k, value: (o && o[k]) || '' })));
@@ -702,7 +705,7 @@
   if (!K.cap.db) { render(); return; }
   const d = K.cap.db;
   const v0 = (location.hash || '').slice(1); if (['quadro', 'modelos', 'empresa'].includes(v0)) S.view = v0;
-  d.doc('config/empresa').onSnapshot((s) => { S.empresa = s.exists ? s.data() : {}; renderDados(); }, () => {});
+  d.doc('config/empresa').onSnapshot((s) => { S.empresa = s.exists ? s.data() : {}; K.aplicarCor(S.empresa.cor); renderDados(); }, () => {});
   d.collection('obras').onSnapshot((q) => { S.obras = q.docs.map((x) => Object.assign({ _id: x.id }, x.data())).sort((a, b) => String(a.codigo || a.nome).localeCompare(String(b.codigo || b.nome), 'pt-BR', { numeric: true })); renderDados(); }, () => {});
   d.collection('cotacoes').onSnapshot((q) => { S.cotacoes = q.docs.map((x) => Object.assign({ _id: x.id }, x.data())); renderDados(); }, () => {});
   d.collection('aprovacoes').onSnapshot((q) => { S.aprov = Object.fromEntries(q.docs.map((x) => [x.id, x.data()])); renderDados(); }, () => {});

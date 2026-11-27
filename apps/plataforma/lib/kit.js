@@ -89,6 +89,27 @@
   K.sitKind = (s) => (/Atrasad/.test(s) ? 'bad' : /Atenção|Abaixo/.test(s) ? 'warn' : /Em dia|No prazo|Concluíd|Adiantad/.test(s) ? 'ok' : '');
   K.pill = (txt, kind) => K.h('span', { class: 'pill ' + (kind == null ? K.sitKind(txt) : kind) }, txt);
 
+  // ------------------------------------------------------- cor da empresa
+  // Nada de marca no código: cada empresa escolhe a cor no cadastro. Contraste conferido em claro e escuro.
+  const CORES = {
+    indigo: { nome: 'Índigo', claro: ['#5e6ad2', '#4b57c2', '#4350b8', '#eceefc', '#ffffff'], escuro: ['#7c86ea', '#8f98ef', '#a9b0f5', '#252848', '#0f1020'] },
+    azul: { nome: 'Azul', claro: ['#2f6fdc', '#245ec2', '#1f55b3', '#e6effc', '#ffffff'], escuro: ['#5b93f0', '#74a4f3', '#9cbff7', '#1b2a45', '#0b1220'] },
+    petroleo: { nome: 'Verde-azulado', claro: ['#14857a', '#0f7067', '#0e6a61', '#e2f3f1', '#ffffff'], escuro: ['#34b3a5', '#4cc2b5', '#7dd6cc', '#143330', '#06201d'] },
+    grafite: { nome: 'Grafite', claro: ['#3a3a38', '#262625', '#262625', '#ecebe8', '#ffffff'], escuro: ['#d6d5d1', '#ecebe7', '#ecebe7', '#2a2a28', '#131312'] },
+    dourado: { nome: 'Dourado', claro: ['#e9d439', '#c9a800', '#6f6100', '#faf5cf', '#231f20'], escuro: ['#e9d439', '#e9d439', '#e9d439', '#35311a', '#231f20'] },
+  };
+  K.CORES = CORES;
+  K.aplicarCor = (chave) => {
+    const c = CORES[chave] || CORES.indigo;
+    const v = (a) => '--accent: ' + a[0] + '; --accent-2: ' + a[1] + '; --accent-ink: ' + a[2] + '; --accent-soft: ' + a[3] + '; --on-accent: ' + a[4] + ';';
+    let el = document.getElementById('cor-empresa');
+    if (!el) { el = document.createElement('style'); el.id = 'cor-empresa'; document.head.append(el); }
+    el.textContent = ':root { ' + v(c.claro) + ' }\n@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { ' + v(c.escuro) + ' } }\n:root[data-theme="dark"] { ' + v(c.escuro) + ' }';
+  };
+  K.seletorCor = (id, valor) => { const s = K.h('select', { class: 'input', id }); for (const [k, c] of Object.entries(CORES)) s.append(K.h('option', { value: k }, c.nome)); s.value = CORES[valor] ? valor : 'indigo'; return s; };
+  // PDFs: cabeçalho grafite e tabela cinza, sem cor de marca.
+  K.PDF = { faixa: [38, 38, 37], faixaTxt: [255, 255, 255], cab: [232, 231, 227], cabTxt: [29, 28, 26] };
+
   // ------------------------------------------------------------- avisos
   let toastWrap;
   K.toast = (msg, kind) => {

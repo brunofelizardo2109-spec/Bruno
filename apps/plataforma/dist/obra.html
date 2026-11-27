@@ -5,11 +5,12 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 /* Layout: shell estilo Linear (barra lateral fixa + cabeçalho fino + conteúdo denso) e quadro estilo Trello.
-   Cor: neutros levemente quentes, ouro Kasap como único acento; estados (ok/atenção/atraso) separados do acento. */
+   Cor: neutros levemente quentes e um único acento (índigo por padrão; cada empresa escolhe o seu no cadastro).
+   Estados (ok/atenção/atraso) são separados do acento. */
 :root {
   --bg: #fbfbfa; --side: #f4f3f0; --surface: #ffffff; --surface-2: #f7f6f3; --hover: #efeee9; --sel: #ebe9e1;
   --line: #e7e5df; --line-2: #d9d6ce; --fg: #1d1c1a; --fg-2: #5d5b55; --fg-3: #8e8c85;
-  --gold: #e9d439; --gold-2: #c9a800; --gold-ink: #6f6100; --gold-soft: #faf5cf; --ink: #231f20;
+  --accent: #5e6ad2; --accent-2: #4b57c2; --accent-ink: #4350b8; --accent-soft: #eceefc; --on-accent: #ffffff;
   --ok: #2f9e62; --ok-soft: #e3f4ea; --warn: #c98704; --warn-soft: #fbf0d9; --bad: #d14343; --bad-soft: #fbe5e5; --info: #3b6fd4; --info-soft: #e5edfb;
   --shadow: 0 1px 2px rgba(29, 28, 26, .06), 0 4px 12px rgba(29, 28, 26, .05); --shadow-pop: 0 12px 40px rgba(29, 28, 26, .18);
   --f: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
@@ -18,13 +19,13 @@
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --bg: #131312; --side: #181817; --surface: #1d1d1b; --surface-2: #222220; --hover: #282826; --sel: #2f2e2b;
   --line: #2b2a27; --line-2: #3a3935; --fg: #ecebe7; --fg-2: #aaa8a1; --fg-3: #77756f;
-  --gold: #e9d439; --gold-2: #e9d439; --gold-ink: #e9d439; --gold-soft: #35311a; --ink: #e9d439;
+  --accent: #7c86ea; --accent-2: #8f98ef; --accent-ink: #a9b0f5; --accent-soft: #252848; --on-accent: #0f1020;
   --ok: #4cc386; --ok-soft: #173326; --warn: #e5a93a; --warn-soft: #3a2d12; --bad: #f06b6b; --bad-soft: #3d1c1c; --info: #6f98ee; --info-soft: #1b2741;
   --shadow: 0 1px 2px rgba(0, 0, 0, .4); --shadow-pop: 0 12px 40px rgba(0, 0, 0, .55); color-scheme: dark; } }
 :root[data-theme="dark"] {
   --bg: #131312; --side: #181817; --surface: #1d1d1b; --surface-2: #222220; --hover: #282826; --sel: #2f2e2b;
   --line: #2b2a27; --line-2: #3a3935; --fg: #ecebe7; --fg-2: #aaa8a1; --fg-3: #77756f;
-  --gold: #e9d439; --gold-2: #e9d439; --gold-ink: #e9d439; --gold-soft: #35311a; --ink: #e9d439;
+  --accent: #7c86ea; --accent-2: #8f98ef; --accent-ink: #a9b0f5; --accent-soft: #252848; --on-accent: #0f1020;
   --ok: #4cc386; --ok-soft: #173326; --warn: #e5a93a; --warn-soft: #3a2d12; --bad: #f06b6b; --bad-soft: #3d1c1c; --info: #6f98ee; --info-soft: #1b2741;
   --shadow: 0 1px 2px rgba(0, 0, 0, .4); --shadow-pop: 0 12px 40px rgba(0, 0, 0, .55); color-scheme: dark; }
 
@@ -33,14 +34,16 @@ body { background: var(--bg); color: var(--fg); font: 13.5px/1.45 var(--f); font
 * { box-sizing: border-box; }
 button, input, select, textarea { font: inherit; color: inherit; }
 a { color: var(--info); }
-:focus-visible { outline: 2px solid var(--gold-2); outline-offset: 1px; }
+:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 1px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
 /* ---------- shell ---------- */
 .app { display: grid; grid-template-columns: var(--side-w) minmax(0, 1fr); height: 100%; }
 .side { background: var(--side); border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; padding: 10px 8px calc(10px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px)); gap: 2px; overflow-y: auto; }
 .brand { display: flex; align-items: center; gap: 9px; padding: 6px 8px 12px; font-weight: 600; letter-spacing: -.01em; }
-.brand-mark { width: 24px; height: 24px; border-radius: 6px; background: #231f20; color: #e9d439; display: grid; place-items: center; font-weight: 700; font-size: 13px; flex: none; }
+.brand-mark { width: 26px; height: 26px; border-radius: 7px; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; flex: none; }
+.brand-mark svg { width: 16px; height: 16px; }
+.eyebrow { font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--fg-3); font-weight: 500; }
 .brand small { display: block; font-weight: 400; color: var(--fg-3); font-size: 11.5px; letter-spacing: 0; }
 .nav-sec { font-size: 11px; color: var(--fg-3); text-transform: uppercase; letter-spacing: .06em; padding: 14px 8px 4px; display: flex; justify-content: space-between; align-items: center; }
 .nav { display: flex; align-items: center; gap: 9px; padding: 6px 8px; border-radius: var(--r-sm); color: var(--fg-2); cursor: pointer; border: 0; background: none; width: 100%; text-align: left; min-height: 30px; }
@@ -79,7 +82,7 @@ p { margin: 0; }
 .btn:hover { background: var(--hover); }
 .btn:disabled { opacity: .5; cursor: default; }
 .btn svg { width: 15px; height: 15px; }
-.btn.primary { background: var(--gold); border-color: var(--gold-2); color: #231f20; }
+.btn.primary { background: var(--accent); border-color: var(--accent-2); color: var(--on-accent); }
 .btn.primary:hover { filter: brightness(.97); }
 .btn.dark { background: var(--fg); color: var(--bg); border-color: var(--fg); }
 .btn.ghost { border-color: transparent; background: none; color: var(--fg-2); }
@@ -93,7 +96,7 @@ p { margin: 0; }
 .field > span { font-size: 12px; color: var(--fg-2); font-weight: 500; }
 .input, select.input, textarea.input { height: 32px; padding: 0 10px; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--surface); width: 100%; min-width: 0; }
 textarea.input { height: auto; min-height: 72px; padding: 8px 10px; resize: vertical; }
-.input:focus { border-color: var(--gold-2); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 30%, transparent); }
+.input:focus { border-color: var(--accent-2); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); }
 .form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; }
 .form .full { grid-column: 1 / -1; }
 
@@ -112,7 +115,7 @@ textarea.input { height: auto; min-height: 72px; padding: 8px 10px; resize: vert
 .pill.warn { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
 .pill.bad { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
 .pill.info { background: var(--info-soft); color: var(--info); border-color: transparent; }
-.pill.gold { background: var(--gold-soft); color: var(--gold-ink); border-color: transparent; }
+.pill.accent { background: var(--accent-soft); color: var(--accent-ink); border-color: transparent; }
 .pill.plain::before { display: none; }
 .tag { display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border-radius: 4px; font-size: 11.5px; background: var(--surface-2); border: 1px solid var(--line); color: var(--fg-2); white-space: nowrap; }
 
@@ -126,10 +129,10 @@ table.t { width: 100%; border-collapse: collapse; font-size: 13px; }
 .t tr.total td { font-weight: 600; border-top: 1px solid var(--line-2); }
 .t input.input { height: 28px; }
 .bar { position: relative; height: 5px; background: var(--line); border-radius: 3px; margin-top: 5px; min-width: 60px; }
-.bar > i { position: absolute; inset: 0 auto 0 0; background: var(--gold-2); border-radius: 3px; }
+.bar > i { position: absolute; inset: 0 auto 0 0; background: var(--accent-2); border-radius: 3px; }
 .bar > b { position: absolute; top: -3px; width: 2px; height: 11px; background: var(--fg); border-radius: 1px; }
 .cellp { display: inline-block; min-width: 42px; padding: 1px 6px; border-radius: 4px; text-align: center; font-size: 12px; }
-.cellp.done { background: var(--ok-soft); color: var(--ok); } .cellp.part { background: var(--gold-soft); color: var(--gold-ink); } .cellp.zero { color: var(--fg-3); }
+.cellp.done { background: var(--ok-soft); color: var(--ok); } .cellp.part { background: var(--accent-soft); color: var(--accent-ink); } .cellp.zero { color: var(--fg-3); }
 
 .empty { border: 1px dashed var(--line-2); border-radius: var(--r); padding: 28px 20px; text-align: center; color: var(--fg-2); display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .empty h3 { color: var(--fg); }
@@ -177,18 +180,18 @@ table.t { width: 100%; border-collapse: collapse; font-size: 13px; }
 .step:last-child::before { display: none; }
 .step .num { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--line-2); display: grid; place-items: center; font-size: 12px; font-weight: 600; color: var(--fg-3); background: var(--bg); position: relative; z-index: 1; }
 .step.done .num { background: var(--ok); border-color: var(--ok); color: #fff; }
-.step.cur .num { border-color: var(--gold-2); background: var(--gold); color: #231f20; }
+.step.cur .num { border-color: var(--accent-2); background: var(--accent); color: var(--on-accent); }
 .step .body { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding-top: 3px; }
 .step .body > h3 { line-height: 20px; }
 .step:not(.cur):not(.done) .body > h3 { color: var(--fg-3); font-weight: 500; }
 
 .drop { border: 1.5px dashed var(--line-2); border-radius: var(--r); padding: 16px; display: flex; flex-direction: column; gap: 8px; align-items: center; text-align: center; color: var(--fg-2); background: var(--surface); cursor: pointer; transition: border-color .12s, background .12s; }
-.drop:hover, .drop.over { border-color: var(--gold-2); background: var(--gold-soft); }
+.drop:hover, .drop.over { border-color: var(--accent-2); background: var(--accent-soft); }
 .drop svg { width: 22px; height: 22px; color: var(--fg-3); }
 .file { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); min-width: 0; }
 .file .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
 .progress { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
-.progress > i { display: block; height: 100%; background: var(--gold-2); width: 30%; animation: ind 1.2s ease-in-out infinite; }
+.progress > i { display: block; height: 100%; background: var(--accent-2); width: 30%; animation: ind 1.2s ease-in-out infinite; }
 @keyframes ind { 0% { margin-left: -30%; } 100% { margin-left: 100%; } }
 .log { font-family: var(--mono); font-size: 11.5px; color: var(--fg-2); background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 8px 10px; max-height: 140px; overflow-y: auto; white-space: pre-wrap; }
 .activity { display: flex; flex-direction: column; gap: 8px; font-size: 12.5px; color: var(--fg-2); }
@@ -211,6 +214,16 @@ table.t { width: 100%; border-collapse: collapse; font-size: 13px; }
   .t td, .t th { padding: 8px 9px; }
   .kpi .val { font-size: 21px; }
 }
+
+/* ---------- diário: fotos e presença ---------- */
+.fotos { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.foto { margin: 0; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.foto-btn { padding: 0; border: 1px solid var(--line); border-radius: var(--r-sm); overflow: hidden; background: var(--surface-2); cursor: zoom-in; aspect-ratio: 4 / 3; display: grid; place-items: center; max-width: 100%; }
+.foto-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.foto-btn:hover { border-color: var(--line-2); }
+.foto figcaption { font-size: 12px; color: var(--fg-2); overflow-wrap: anywhere; }
+.presenca { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 2px; }
+@media (max-width: 860px) { .fotos { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); } }
 
 </style>
 <div id="app" class="app"></div>
@@ -1032,7 +1045,7 @@ table.t { width: 100%; border-collapse: collapse; font-size: 13px; }
     zip.file('xl/workbook.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>' + sheets.map((s, i) => '<sheet name="' + esc(s.name) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>').join('') + '</sheets></workbook>');
     zip.file('xl/_rels/workbook.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + sheets.map((s, i) => '<Relationship Id="rId' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>').join('') + '<Relationship Id="rId' + (sheets.length + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>');
     // estilos: 0 normal, 1 cabeçalho (negrito, fundo), 2 data dd/mm/aaaa, 3 moeda, 4 texto com quebra
-    zip.file('xl/styles.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/><numFmt numFmtId="165" formatCode="&quot;R$&quot; #,##0.00"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE9D439"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border/><border><left style="thin"><color rgb="FFBFBFBF"/></left><right style="thin"><color rgb="FFBFBFBF"/></right><top style="thin"><color rgb="FFBFBFBF"/></top><bottom style="thin"><color rgb="FFBFBFBF"/></bottom></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="1" applyBorder="1"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="1" applyNumberFormat="1" applyBorder="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="1" applyNumberFormat="1" applyBorder="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="1" applyBorder="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf></cellXfs></styleSheet>');
+    zip.file('xl/styles.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/><numFmt numFmtId="165" formatCode="&quot;R$&quot; #,##0.00"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE7E6E3"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border/><border><left style="thin"><color rgb="FFBFBFBF"/></left><right style="thin"><color rgb="FFBFBFBF"/></right><top style="thin"><color rgb="FFBFBFBF"/></top><bottom style="thin"><color rgb="FFBFBFBF"/></bottom></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="1" applyBorder="1"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="1" applyNumberFormat="1" applyBorder="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="1" applyNumberFormat="1" applyBorder="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="1" applyBorder="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf></cellXfs></styleSheet>');
     sheets.forEach((sh, i) => {
       const cols = (sh.widths || []).map((w, k) => '<col min="' + (k + 1) + '" max="' + (k + 1) + '" width="' + w + '" customWidth="1"/>').join('');
       const rows = sh.rows.map((r, ri) => '<row r="' + (ri + 1) + '">' + r.map((v, ci) => {
@@ -1163,6 +1176,27 @@ table.t { width: 100%; border-collapse: collapse; font-size: 13px; }
   K.slug = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'x';
   K.sitKind = (s) => (/Atrasad/.test(s) ? 'bad' : /Atenção|Abaixo/.test(s) ? 'warn' : /Em dia|No prazo|Concluíd|Adiantad/.test(s) ? 'ok' : '');
   K.pill = (txt, kind) => K.h('span', { class: 'pill ' + (kind == null ? K.sitKind(txt) : kind) }, txt);
+
+  // ------------------------------------------------------- cor da empresa
+  // Nada de marca no código: cada empresa escolhe a cor no cadastro. Contraste conferido em claro e escuro.
+  const CORES = {
+    indigo: { nome: 'Índigo', claro: ['#5e6ad2', '#4b57c2', '#4350b8', '#eceefc', '#ffffff'], escuro: ['#7c86ea', '#8f98ef', '#a9b0f5', '#252848', '#0f1020'] },
+    azul: { nome: 'Azul', claro: ['#2f6fdc', '#245ec2', '#1f55b3', '#e6effc', '#ffffff'], escuro: ['#5b93f0', '#74a4f3', '#9cbff7', '#1b2a45', '#0b1220'] },
+    petroleo: { nome: 'Verde-azulado', claro: ['#14857a', '#0f7067', '#0e6a61', '#e2f3f1', '#ffffff'], escuro: ['#34b3a5', '#4cc2b5', '#7dd6cc', '#143330', '#06201d'] },
+    grafite: { nome: 'Grafite', claro: ['#3a3a38', '#262625', '#262625', '#ecebe8', '#ffffff'], escuro: ['#d6d5d1', '#ecebe7', '#ecebe7', '#2a2a28', '#131312'] },
+    dourado: { nome: 'Dourado', claro: ['#e9d439', '#c9a800', '#6f6100', '#faf5cf', '#231f20'], escuro: ['#e9d439', '#e9d439', '#e9d439', '#35311a', '#231f20'] },
+  };
+  K.CORES = CORES;
+  K.aplicarCor = (chave) => {
+    const c = CORES[chave] || CORES.indigo;
+    const v = (a) => '--accent: ' + a[0] + '; --accent-2: ' + a[1] + '; --accent-ink: ' + a[2] + '; --accent-soft: ' + a[3] + '; --on-accent: ' + a[4] + ';';
+    let el = document.getElementById('cor-empresa');
+    if (!el) { el = document.createElement('style'); el.id = 'cor-empresa'; document.head.append(el); }
+    el.textContent = ':root { ' + v(c.claro) + ' }\n@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { ' + v(c.escuro) + ' } }\n:root[data-theme="dark"] { ' + v(c.escuro) + ' }';
+  };
+  K.seletorCor = (id, valor) => { const s = K.h('select', { class: 'input', id }); for (const [k, c] of Object.entries(CORES)) s.append(K.h('option', { value: k }, c.nome)); s.value = CORES[valor] ? valor : 'indigo'; return s; };
+  // PDFs: cabeçalho grafite e tabela cinza, sem cor de marca.
+  K.PDF = { faixa: [38, 38, 37], faixaTxt: [255, 255, 255], cab: [232, 231, 227], cabTxt: [29, 28, 26] };
 
   // ------------------------------------------------------------- avisos
   let toastWrap;
@@ -1443,8 +1477,8 @@ ${JSON.stringify(trechos || {})}`;
 
   const novoWz = (cfg) => ({
     passo: 1,
-    dados: Object.assign({ nome: '', codigo: '', cliente: '', endereco: '', cidade: 'Belo Horizonte/MG', municipais: '', carnaval: true, sextaSanta: true, corpus: true, ok: -2, atencao: -5, inicio: '', termino: '' },
-      cfg ? { nome: cfg.nome, codigo: cfg.codigo, cliente: cfg.cliente, endereco: cfg.endereco, cidade: cfg.cidade || 'Outra', municipais: (cfg.feriados_municipais || []).map((f) => (f.mmdd ? f.mmdd.slice(3) + '/' + f.mmdd.slice(0, 2) : K.br(f.data)) + ' ' + (f.nome || '')).join('\n'),
+    dados: Object.assign({ nome: '', codigo: '', cliente: '', endereco: '', empresa: '', cor: 'indigo', cidade: 'Belo Horizonte/MG', municipais: '', carnaval: true, sextaSanta: true, corpus: true, ok: -2, atencao: -5, inicio: '', termino: '' },
+      cfg ? { nome: cfg.nome, codigo: cfg.codigo, cliente: cfg.cliente, endereco: cfg.endereco, empresa: cfg.empresa || '', cor: cfg.cor || 'indigo', cidade: cfg.cidade || 'Outra', municipais: (cfg.feriados_municipais || []).map((f) => (f.mmdd ? f.mmdd.slice(3) + '/' + f.mmdd.slice(0, 2) : K.br(f.data)) + ' ' + (f.nome || '')).join('\n'),
         carnaval: (cfg.opcoes || {}).carnaval !== false, sextaSanta: (cfg.opcoes || {}).sextaSanta !== false, corpus: (cfg.opcoes || {}).corpus !== false, ok: (cfg.limiares || {}).ok ?? -2, atencao: (cfg.limiares || {}).atencao ?? -5, inicio: cfg.inicio, termino: cfg.termino } : {}),
     arqs: { cronograma: null, custos: null, projetos: [] }, log: [], rodando: false, res: null, ctl: null,
   });
@@ -1457,8 +1491,8 @@ ${JSON.stringify(trechos || {})}`;
     const wz = S.wz;
     const passos = ['Dados da obra', 'Arquivos', 'Revisão'];
     page.append(h('div', { class: 'row between' }, h('h1', null, S.cfg ? 'Refazer o plano da obra' : 'Configurar a obra'),
-      S.cfg ? h('button', { class: 'btn ghost', type: 'button', onclick: () => { S.wz = null; C.render(); } }, 'Cancelar') : ''),
-    h('div', { class: 'row' }, passos.map((p, i) => h('span', { class: 'pill ' + (wz.passo === i + 1 ? 'gold' : wz.passo > i + 1 ? 'ok' : 'plain') }, (i + 1) + '. ' + p))));
+      S.cfg ? h('button', { class: 'btn ghost', type: 'button', onclick: () => { S.wz = null; K.aplicarCor(S.cfg && S.cfg.cor); C.render(); } }, 'Cancelar') : ''),
+    h('div', { class: 'row' }, passos.map((p, i) => h('span', { class: 'pill ' + (wz.passo === i + 1 ? 'accent' : wz.passo > i + 1 ? 'ok' : 'plain') }, (i + 1) + '. ' + p))));
     if (wz.passo === 1) passoDados(page, wz);
     else if (wz.passo === 2) passoArquivos(page, wz);
     else passoRevisao(page, wz);
@@ -1473,7 +1507,7 @@ ${JSON.stringify(trechos || {})}`;
       h('button', { class: 'btn', type: 'button', onclick: baixarModelo }, icon('download'), 'Modelo de cronograma'),
       h('button', { class: 'btn primary', type: 'button', onclick: () => { S.wz = novoWz(cfg); C.render(); } }, icon('refresh'), 'Refazer o plano'))),
     h('div', { class: 'grid two' },
-      h('div', { class: 'card stack' }, h('h2', null, 'Obra'), linha('Nome', cfg.nome), linha('Código', cfg.codigo), linha('Cliente', cfg.cliente), linha('Endereço', cfg.endereco),
+      h('div', { class: 'card stack' }, h('h2', null, 'Obra'), linha('Nome', cfg.nome), linha('Código', cfg.codigo), linha('Construtora', cfg.empresa), linha('Cor do app', (K.CORES[cfg.cor] || K.CORES.indigo).nome), linha('Cliente', cfg.cliente), linha('Endereço', cfg.endereco),
         linha('Período', K.br(cfg.inicio) + ' a ' + K.br(cfg.termino)), linha('Feriados municipais', (cfg.feriados_municipais || []).map((f) => f.nome).join(', ') || '—'),
         linha('Situação', 'em dia até ' + (cfg.limiares || {}).ok + ' p.p. · atenção até ' + (cfg.limiares || {}).atencao + ' p.p.'),
         h('div', { class: 'row end' }, h('button', { class: 'btn sm', type: 'button', onclick: editarDados }, 'Editar dados'))),
@@ -1486,7 +1520,7 @@ ${JSON.stringify(trechos || {})}`;
 
   function editarDados() {
     const S = C.S; const wz = novoWz(S.cfg); const body = h('div', { class: 'stack' }); formDados(body, wz.dados, true);
-    K.modal({ title: 'Dados da obra', body, wide: true, actions: [{ label: 'Cancelar', kind: 'ghost' }, { label: 'Salvar', kind: 'primary', onClick: async () => {
+    K.modal({ title: 'Dados da obra', body, wide: true, onClose: () => K.aplicarCor(C.S.cfg && C.S.cfg.cor), actions: [{ label: 'Cancelar', kind: 'ghost' }, { label: 'Salvar', kind: 'primary', onClick: async () => {
       const d = wz.dados; const err = validarDados(d, true); if (err) { K.toast(err, 'bad'); return false; }
       try { await K.cap.db.doc('obra/config').update(Object.assign(dadosParaCfg(d), { atualizado_em: new Date().toISOString() })); K.toast('Dados da obra salvos.'); } catch (e) { K.toast(K.dbErro(e), 'bad'); return false; }
     } }] });
@@ -1500,10 +1534,13 @@ ${JSON.stringify(trechos || {})}`;
     const mun = h('textarea', { class: 'input', id: 'd-mun', rows: 3, placeholder: 'Um por linha: dd/mm Nome do feriado' }, d.municipais || '');
     cidade.addEventListener('change', () => { d.cidade = cidade.value; const p = Avanco.PRESETS[cidade.value]; if (p) { d.municipais = p.map((f) => f.mmdd.slice(3) + '/' + f.mmdd.slice(0, 2) + ' ' + f.nome).join('\n'); mun.value = d.municipais; } });
     mun.addEventListener('input', () => { d.municipais = mun.value; });
+    const cor = K.seletorCor('d-cor', d.cor); cor.addEventListener('change', () => { d.cor = cor.value; K.aplicarCor(d.cor); });
     const chk = (k, label) => h('label', { class: 'row', style: { gap: '6px' } }, h('input', { type: 'checkbox', id: 'd-' + k, checked: d[k], onchange: (e) => { d[k] = e.target.checked; } }), label);
     box.append(h('div', { class: 'form' },
       inp('nome', 'Nome da obra *', { required: true, placeholder: 'Ex.: Ap 101 – Residência Silva' }), inp('codigo', 'Código', { placeholder: 'Ex.: Obra 44' }), inp('cliente', 'Cliente'),
       inp('endereco', 'Endereço da obra', { full: true }),
+      inp('empresa', 'Construtora (aparece no topo do painel)', { placeholder: 'Deixe em branco para não exibir' }),
+      h('label', { class: 'field' }, h('span', null, 'Cor do app'), cor),
       inp('inicio', 'Início' + (edicao ? '' : ' (vem do cronograma)'), { type: 'date' }), inp('termino', 'Término / entrega' + (edicao ? '' : ' (vem do cronograma)'), { type: 'date' }),
       h('label', { class: 'field' }, h('span', null, 'Cidade (feriados municipais)'), cidade),
       h('label', { class: 'field full' }, h('span', null, 'Feriados municipais'), mun),
@@ -1520,7 +1557,7 @@ ${JSON.stringify(trechos || {})}`;
     }
     return out;
   }
-  const dadosParaCfg = (d) => ({ nome: d.nome.trim(), codigo: (d.codigo || '').trim(), cliente: (d.cliente || '').trim(), endereco: (d.endereco || '').trim(), cidade: d.cidade,
+  const dadosParaCfg = (d) => ({ nome: d.nome.trim(), codigo: (d.codigo || '').trim(), cliente: (d.cliente || '').trim(), endereco: (d.endereco || '').trim(), empresa: (d.empresa || '').trim(), cor: d.cor || 'indigo', cidade: d.cidade,
     feriados_municipais: municipais(d.municipais), opcoes: { carnaval: !!d.carnaval, sextaSanta: !!d.sextaSanta, corpus: !!d.corpus },
     limiares: { ok: Number(d.ok) || -2, atencao: Number(d.atencao) || -5 }, ...(d.inicio ? { inicio: d.inicio } : {}), ...(d.termino ? { termino: d.termino } : {}) });
   function validarDados(d, exigeDatas) {
@@ -1856,6 +1893,330 @@ ${JSON.stringify(trechos || {})}`;
 
 </script>
 <script>
+/* Diário de obra: registro do dia, fotos e mostruário para o cliente.
+   Parte visível ao cliente (o que foi feito, quem esteve na obra, clima, fotos marcadas como visíveis):
+     diario/<data> · miniaturas/<data> · fotos/<id>
+   Parte interna (ocorrências, observações, fotos internas), que o banco recusa ao cliente:
+     interno/rdo-<data> · interno/fotos/miniaturas/<data> · interno/fotos/itens/<id>
+   Fotos ficam comprimidas no banco (não como arquivo anexo) porque arquivos anexos podem não ser
+   servidos a quem é de fora da organização — e o cliente é de fora. */
+(function () {
+  'use strict';
+  const { h, icon } = K;
+  let C;
+  const CLIMA = ['Bom', 'Nublado', 'Chuva fraca', 'Chuva forte', 'Impraticável'];
+  const MAX_DIA = 12;
+  const db = () => K.cap.db;
+  const DIAS_SEM = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
+  const diaSemana = (iso) => DIAS_SEM[new Date(iso + 'T12:00:00Z').getUTCDay()];
+  const imgOk = (u) => typeof u === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u);
+  const cache = { mini: {}, miniInt: {}, full: {} };
+  const caminhos = (interna) => (interna
+    ? { mini: (d) => 'interno/fotos/miniaturas/' + d, foto: (id) => 'interno/fotos/itens/' + id, cacheMini: cache.miniInt }
+    : { mini: (d) => 'miniaturas/' + d, foto: (id) => 'fotos/' + id, cacheMini: cache.mini });
+
+  // ------------------------------------------------------------- imagem
+  async function comprimir(file, maxLado, alvo, q0) {
+    let bmp;
+    try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch (e) { throw new Error('Não consegui abrir ' + file.name + '. Use foto em JPG ou PNG.'); }
+    const esc = Math.min(1, maxLado / Math.max(bmp.width, bmp.height));
+    let w = Math.max(1, Math.round(bmp.width * esc)), hh = Math.max(1, Math.round(bmp.height * esc)), q = q0, url = '';
+    const cv = document.createElement('canvas');
+    for (let i = 0; i < 10; i++) {
+      cv.width = w; cv.height = hh; const ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, hh); ctx.drawImage(bmp, 0, 0, w, hh);
+      url = cv.toDataURL('image/jpeg', q);
+      if (url.length <= alvo) break;
+      if (q > 0.52) q -= 0.08; else { w = Math.round(w * 0.85); hh = Math.round(hh * 0.85); }
+    }
+    if (bmp.close) bmp.close();
+    if (url.length > alvo) throw new Error('A foto ' + file.name + ' ficou grande demais mesmo comprimida.');
+    return { url, w, h: hh };
+  }
+
+  // ------------------------------------------------------------- leitura
+  async function miniaturas(data, interna) {
+    const c = caminhos(interna);
+    if (c.cacheMini[data]) return c.cacheMini[data];
+    try { const s = await db().doc(c.mini(data)).get(); c.cacheMini[data] = s.exists ? (s.data().itens || {}) : {}; } catch (e) { c.cacheMini[data] = {}; }
+    return c.cacheMini[data];
+  }
+  const ordenadas = (itens) => Object.entries(itens || {}).map(([id, v]) => Object.assign({ id }, v)).sort((a, b) => String(a.o || '').localeCompare(String(b.o || '')));
+  async function fotoCompleta(id, interna) {
+    const k = (interna ? 'i:' : 'p:') + id;
+    if (cache.full[k]) return cache.full[k];
+    const s = await db().doc(caminhos(interna).foto(id)).get();
+    if (!s.exists) return null;
+    const keys = Object.keys(cache.full); if (keys.length > 24) delete cache.full[keys[0]];
+    cache.full[k] = s.data();
+    return cache.full[k];
+  }
+  function invalidar(data) { delete cache.mini[data]; delete cache.miniInt[data]; }
+
+  // ------------------------------------------------------------- escrita
+  async function garantirDiario(data) {
+    const ref = db().doc('diario/' + data);
+    if (C.S.diario[data] || (await ref.get()).exists) return;
+    await ref.set({ data, atividades: '', efetivo: [], clima: null, tem_fotos: false, autor: C.S.uid, salvo_em: new Date().toISOString() });
+  }
+  // O diário do cliente lista o dia se houver texto, presença ou foto visível.
+  async function marcarFotos(data) {
+    invalidar(data);
+    const n = Object.keys(await miniaturas(data, false)).length;
+    const ref = db().doc('diario/' + data);
+    if ((await ref.get()).exists) await ref.update({ tem_fotos: n > 0 });
+  }
+  async function adicionarFotos(data, files, interna, legendaPadrao, onProg) {
+    const c = caminhos(interna);
+    const atuais = Object.keys(await miniaturas(data, interna)).length;
+    const livres = MAX_DIA - atuais;
+    if (livres <= 0) throw new Error('Limite de ' + MAX_DIA + ' fotos ' + (interna ? 'internas' : 'visíveis') + ' por dia atingido.');
+    if (!interna) await garantirDiario(data);
+    let n = 0;
+    for (const f of files.slice(0, livres)) {
+      onProg && onProg('Comprimindo ' + f.name + '…');
+      const full = await comprimir(f, 1600, 190000, 0.8);
+      const mini = await comprimir(f, 320, 16000, 0.7);
+      const id = 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+      const agora = new Date().toISOString();
+      await db().doc(c.foto(id)).set({ data, img: full.url, w: full.w, h: full.h, legenda: legendaPadrao || '', autor: C.S.uid, criado_em: agora, nome: f.name.slice(0, 120) });
+      const item = { t: mini.url, l: legendaPadrao || '', o: agora };
+      const ref = db().doc(c.mini(data));
+      const s = await ref.get();
+      if (s.exists) await ref.update({ itens: { [id]: item } }); else await ref.set({ data, itens: { [id]: item } });
+      n++;
+    }
+    invalidar(data);
+    if (!interna) await marcarFotos(data);
+    return { n, ignoradas: Math.max(0, files.length - livres) };
+  }
+  async function removerDoIndice(data, id, interna) {
+    const ref = db().doc(caminhos(interna).mini(data));
+    const s = await ref.get(); if (!s.exists) return null;
+    const itens = Object.assign({}, s.data().itens || {}); const item = itens[id]; delete itens[id];
+    await ref.set({ data, itens });
+    return item;
+  }
+  async function apagarFoto(data, id, interna) {
+    await removerDoIndice(data, id, interna);
+    await db().doc(caminhos(interna).foto(id)).delete();
+    invalidar(data);
+    if (!interna) await marcarFotos(data);
+  }
+  async function moverFoto(data, id, deInterna) {
+    const origem = caminhos(deInterna), destino = caminhos(!deInterna);
+    const atuais = Object.keys(await miniaturas(data, !deInterna)).length;
+    if (atuais >= MAX_DIA) throw new Error('O destino já tem ' + MAX_DIA + ' fotos neste dia.');
+    const full = (await db().doc(origem.foto(id)).get());
+    if (!full.exists) throw new Error('Foto não encontrada.');
+    if (deInterna) await garantirDiario(data);
+    await db().doc(destino.foto(id)).set(full.data());
+    const item = await removerDoIndice(data, id, deInterna);
+    const ref = db().doc(destino.mini(data)); const s = await ref.get();
+    if (s.exists) await ref.update({ itens: { [id]: item } }); else await ref.set({ data, itens: { [id]: item } });
+    await db().doc(origem.foto(id)).delete();
+    await marcarFotos(data);
+  }
+  async function legendar(data, id, interna, texto) {
+    const ref = db().doc(caminhos(interna).mini(data));
+    await ref.update({ itens: { [id]: { l: texto } } });
+    await db().doc(caminhos(interna).foto(id)).update({ legenda: texto });
+    invalidar(data);
+  }
+
+  // ------------------------------------------------------------- visualização
+  function lightbox(lista, i, interna) {
+    let k = i;
+    const img = h('img', { alt: '', style: { maxWidth: '100%', maxHeight: '70vh', display: 'block', margin: '0 auto', borderRadius: '6px' } });
+    const leg = h('p', { class: 'muted', style: { textAlign: 'center' } });
+    const cont = h('p', { class: 'small faint', style: { textAlign: 'center' } });
+    const mostrar = async () => {
+      const it = lista[k]; leg.textContent = it.l || ''; cont.textContent = (k + 1) + ' de ' + lista.length; img.removeAttribute('src');
+      if (imgOk(it.t)) img.src = it.t;
+      try { const f = await fotoCompleta(it.id, interna); if (f && imgOk(f.img) && lista[k] === it) img.src = f.img; } catch (e) { /* mantém a miniatura */ }
+    };
+    const close = K.modal({ title: 'Foto', wide: true, body: h('div', { class: 'stack' }, img, leg, h('div', { class: 'row between' },
+      h('button', { class: 'btn', type: 'button', onclick: () => { k = (k - 1 + lista.length) % lista.length; mostrar(); } }, icon('back'), 'Anterior'), cont,
+      h('button', { class: 'btn', type: 'button', onclick: () => { k = (k + 1) % lista.length; mostrar(); } }, 'Próxima'))) });
+    mostrar();
+    return close;
+  }
+  function grade(lista, interna, extra) {
+    const g = h('div', { class: 'fotos' });
+    lista.forEach((it, i) => {
+      const fig = h('figure', { class: 'foto' },
+        h('button', { type: 'button', class: 'foto-btn', 'aria-label': 'Ampliar foto' + (it.l ? ': ' + it.l : ''), onclick: () => lightbox(lista, i, interna) }, imgOk(it.t) ? h('img', { src: it.t, alt: it.l || 'Foto da obra', loading: 'lazy' }) : h('span', { class: 'faint small' }, 'sem miniatura')),
+        it.l && !extra ? h('figcaption', null, it.l) : '', extra ? extra(it) : '');
+      g.append(fig);
+    });
+    return g;
+  }
+  const efetivoTotal = (ef) => (ef || []).reduce((s, r) => s + (Number(r.qtd) || 0), 0);
+  function cartaoDia(d, opts) {
+    opts = opts || {};
+    const card = h('article', { class: 'card stack', id: 'dia-' + d.data });
+    const fotosBox = h('div', null, h('p', { class: 'small faint' }, 'Carregando fotos…'));
+    const pessoas = efetivoTotal(d.efetivo);
+    card.append(h('div', { class: 'row between' }, h('div', null, h('h2', null, K.br(d.data)), h('span', { class: 'small faint' }, diaSemana(d.data))),
+      h('div', { class: 'row' }, d.clima ? h('span', { class: 'tag' }, 'Manhã: ' + (d.clima.manha || '—')) : '', d.clima ? h('span', { class: 'tag' }, 'Tarde: ' + (d.clima.tarde || '—')) : '', pessoas ? h('span', { class: 'tag' }, pessoas + (pessoas === 1 ? ' pessoa' : ' pessoas')) : '')));
+    if (d.atividades && d.atividades.trim()) card.append(h('div', { class: 'stack', style: { gap: '4px' } }, h('h3', null, 'O que foi feito'), h('p', { style: { whiteSpace: 'pre-wrap' } }, d.atividades)));
+    if ((d.efetivo || []).length) card.append(h('div', { class: 'stack', style: { gap: '4px' } }, h('h3', null, 'Quem esteve na obra'),
+      h('ul', { class: 'presenca' }, d.efetivo.map((r) => h('li', null, h('strong', null, r.empresa || 'Equipe'), ' · ' + [r.funcao, r.qtd ? r.qtd + (Number(r.qtd) === 1 ? ' pessoa' : ' pessoas') : ''].filter(Boolean).join(' · '), r.nomes ? h('span', { class: 'faint' }, ' — ' + r.nomes) : '')))));
+    card.append(fotosBox);
+    miniaturas(d.data, false).then((itens) => {
+      const lista = ordenadas(itens);
+      fotosBox.replaceChildren(lista.length ? h('div', { class: 'stack', style: { gap: '6px' } }, h('h3', null, 'Fotos'), grade(lista, false)) : '');
+    });
+    return card;
+  }
+
+  // ------------------------------------------------------------- cliente
+  let paginaCli = 10;
+  function renderCliente(c, ctx) {
+    C = ctx; const S = C.S;
+    const page = h('div', { class: 'page', style: { maxWidth: '920px' } }); c.append(page);
+    const dias = Object.values(S.diario).filter((d) => d && d.data && ((d.atividades || '').trim() || (d.efetivo || []).length || d.tem_fotos)).sort((a, b) => (a.data < b.data ? 1 : -1));
+    page.append(h('div', { class: 'stack', style: { gap: '4px' } }, S.cfg && S.cfg.empresa ? h('div', { class: 'eyebrow' }, S.cfg.empresa + ' · Diário da obra') : '', h('h1', null, 'Diário da obra'),
+      h('p', { class: 'muted' }, 'O que foi feito em cada dia, quem esteve na obra e as fotos registradas pela equipe.')));
+    if (!dias.length) { page.append(h('div', { class: 'empty' }, icon('diario'), h('h3', null, 'Ainda sem registros'), h('p', null, 'Os registros diários aparecem aqui assim que a equipe publicar o primeiro dia.'))); return; }
+    for (const d of dias.slice(0, paginaCli)) page.append(cartaoDia(d));
+    if (dias.length > paginaCli) page.append(h('div', { class: 'row', style: { justifyContent: 'center' } }, h('button', { class: 'btn', type: 'button', onclick: () => { paginaCli += 10; C.render(); } }, 'Ver dias anteriores')));
+  }
+
+  // ------------------------------------------------------------- equipe
+  let aba = 'registro';
+  function renderEquipe(c, ctx) {
+    C = ctx; const S = C.S;
+    const page = h('div', { class: 'page' }); c.append(page);
+    page.append(h('div', { class: 'row between' }, h('h1', null, 'Diário de obra'), h('div', { class: 'row' },
+      h('input', { class: 'input', type: 'date', id: 'rdo-data', value: S.rdoData, style: { width: '160px' }, onchange: (e) => { S.rdoData = e.target.value || K.today(); C.render(); } }),
+      h('button', { class: 'btn', type: 'button', id: 'rdo-pdf', onclick: () => exportarPdf(S.rdoData) }, icon('download'), 'PDF do dia'))),
+    h('div', { class: 'seg', role: 'tablist', 'aria-label': 'Partes do diário' }, [['registro', 'Registro do dia'], ['fotos', 'Fotos'], ['cliente', 'Como o cliente vê']].map(([k, t]) =>
+      h('button', { type: 'button', role: 'tab', 'aria-pressed': aba === k ? 'true' : 'false', 'aria-selected': aba === k ? 'true' : 'false', id: 'aba-' + k, onclick: () => { aba = k; C.render(); } }, t))));
+    if (aba === 'registro') abaRegistro(page);
+    else if (aba === 'fotos') abaFotos(page);
+    else { page.append(h('p', { class: 'small faint' }, 'Exatamente o que o cliente vê deste dia. Ocorrências, observações e fotos internas não aparecem.')); const d = S.diario[S.rdoData]; page.append(d ? cartaoDia(d) : h('div', { class: 'empty' }, h('p', null, 'Nada publicado para o cliente em ' + K.br(S.rdoData) + '.'))); }
+  }
+  function abaRegistro(page) {
+    const S = C.S;
+    const pub = S.diario[S.rdoData] || {};
+    const int = S.interno['rdo-' + S.rdoData] || {};
+    const anterior = Object.keys(S.diario).filter((k) => k < S.rdoData).sort().pop();
+    const efetivo = ((pub.efetivo && pub.efetivo.length ? pub.efetivo : null) || int.efetivo || (anterior && S.diario[anterior].efetivo) || [{}]).map((r) => Object.assign({}, r));
+    const sug = [];
+    if (C.S.m) for (const m of S.medicoes.filter((x) => x.data === S.rdoData)) for (const [sid, v] of Object.entries(m.valores || {})) { const s = C.S.m.servicos.find((x) => x.id === sid); if (s) sug.push(s.ambiente + ' – ' + s.descricao + ': ' + v + '%'); }
+    const clima = pub.clima || int.clima || {};
+    const f = h('form', { class: 'stack lg', id: 'rdo-form' });
+    const efTb = h('tbody');
+    const linhaEf = (r) => { const tr = h('tr', null, h('td', null, h('input', { class: 'input', 'data-k': 'empresa', value: r.empresa || '', placeholder: 'Empresa' })), h('td', null, h('input', { class: 'input', 'data-k': 'funcao', value: r.funcao || '', placeholder: 'Função' })), h('td', null, h('input', { class: 'input', 'data-k': 'qtd', type: 'number', min: 0, value: r.qtd ?? '', style: { width: '80px' } })), h('td', null, h('input', { class: 'input', 'data-k': 'nomes', value: r.nomes || '', placeholder: 'Nomes (opcional)' })), h('td', null, h('button', { class: 'btn ghost sm', type: 'button', 'aria-label': 'Remover linha', onclick: () => tr.remove() }, icon('x')))); efTb.append(tr); };
+    efetivo.forEach(linhaEf);
+    f.append(
+      h('section', { class: 'card stack' }, h('div', { class: 'row between' }, h('h2', null, 'Visível ao cliente'), K.pill('aparece no diário do cliente', 'accent')),
+        h('div', { class: 'form' }, h('label', { class: 'field' }, h('span', null, 'Clima — manhã'), C.sel('rdo-manha', CLIMA.map((x) => [x, x]), clima.manha || 'Bom', () => {})), h('label', { class: 'field' }, h('span', null, 'Clima — tarde'), C.sel('rdo-tarde', CLIMA.map((x) => [x, x]), clima.tarde || 'Bom', () => {}))),
+        h('label', { class: 'field' }, h('span', null, 'O que foi feito no dia'), h('textarea', { class: 'input', id: 'rdo-ativ', rows: 5 }, pub.atividades || int.atividades || sug.join('\n'))),
+        h('div', { class: 'stack', style: { gap: '6px' } }, h('div', { class: 'row between' }, h('h3', null, 'Quem esteve na obra'), h('button', { class: 'btn sm', type: 'button', onclick: () => linhaEf({}) }, icon('plus'), 'Linha')),
+          h('div', { class: 'tw' }, h('table', { class: 't' }, h('thead', null, h('tr', null, ['Empresa', 'Função', 'Qtd.', 'Nomes', ''].map((t) => h('th', null, t)))), efTb)),
+          h('p', { class: 'small faint' }, 'Nomes são opcionais e ficam visíveis ao cliente. Se não houver necessidade, informe só empresa, função e quantidade.'))),
+      h('section', { class: 'card stack' }, h('div', { class: 'row between' }, h('h2', null, 'Interno'), K.pill('só construtora e equipe', 'plain')),
+        h('label', { class: 'field' }, h('span', null, 'Condição de trabalho'), C.sel('rdo-cond', [['Praticável', 'Praticável'], ['Parcialmente praticável', 'Parcialmente praticável'], ['Impraticável', 'Impraticável']], int.condicao || 'Praticável', () => {})),
+        h('label', { class: 'field' }, h('span', null, 'Ocorrências (atrasos, acidentes, falta de material, interferências)'), h('textarea', { class: 'input', id: 'rdo-ocor', rows: 3 }, int.ocorrencias || '')),
+        h('label', { class: 'field' }, h('span', null, 'Visitas e observações'), h('textarea', { class: 'input', id: 'rdo-obs', rows: 3 }, int.observacoes || ''))),
+      h('div', { class: 'row end' }, pub.salvo_em ? h('span', { class: 'small faint' }, 'Salvo ' + K.quando(pub.salvo_em) + ' por ' + C.nomeDe(pub.autor)) : '', h('button', { class: 'btn primary', type: 'submit' }, icon('check'), 'Salvar diário de ' + K.br(S.rdoData))));
+    f.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const ef = [...efTb.querySelectorAll('tr')].map((tr) => Object.fromEntries([...tr.querySelectorAll('input')].map((i) => [i.dataset.k, i.dataset.k === 'qtd' ? (i.value === '' ? null : Number(i.value)) : i.value.trim().slice(0, 300)]))).filter((r) => r.empresa || r.funcao || r.qtd);
+      const agora = new Date().toISOString();
+      const temFotos = Object.keys(await miniaturas(S.rdoData, false)).length > 0;
+      try {
+        await db().doc('diario/' + S.rdoData).set({ data: S.rdoData, clima: { manha: f.querySelector('#rdo-manha').value, tarde: f.querySelector('#rdo-tarde').value }, atividades: f.querySelector('#rdo-ativ').value.slice(0, 20000), efetivo: ef, tem_fotos: temFotos, autor: S.uid, salvo_em: agora });
+        await db().doc('interno/rdo-' + S.rdoData).set({ data: S.rdoData, condicao: f.querySelector('#rdo-cond').value, ocorrencias: f.querySelector('#rdo-ocor').value.slice(0, 20000), observacoes: f.querySelector('#rdo-obs').value.slice(0, 20000), autor: S.uid, salvo_em: agora });
+        K.toast('Diário de ' + K.br(S.rdoData) + ' salvo.');
+      } catch (e) { K.toast(K.dbErro(e), 'bad'); }
+    });
+    page.append(f);
+    const dias = Object.keys(S.diario).sort().reverse().slice(0, 30);
+    if (dias.length) page.append(h('div', { class: 'card flush' }, h('div', { class: 'card-h' }, h('h2', null, 'Dias registrados')), h('div', { class: 'tw' }, h('table', { class: 't' }, h('tbody', null, dias.map((k) => { const d = S.diario[k]; return h('tr', { style: { cursor: 'pointer' }, onclick: () => { S.rdoData = d.data; C.render(); } }, h('td', null, K.br(d.data)), h('td', null, d.clima ? (d.clima.manha + ' / ' + d.clima.tarde) : '—'), h('td', { class: 'n' }, efetivoTotal(d.efetivo) + ' pessoas'), h('td', { class: 'small muted' }, (d.atividades || '').slice(0, 80))); }))))));
+  }
+  function abaFotos(page) {
+    const S = C.S; const data = S.rdoData;
+    let visivel = true;
+    const msg = h('p', { class: 'small muted', id: 'fotos-msg' });
+    const legenda = h('input', { class: 'input', id: 'foto-leg', placeholder: 'Legenda para as fotos enviadas (opcional)' });
+    const chk = h('input', { type: 'checkbox', id: 'foto-vis', checked: true, onchange: (e) => { visivel = e.target.checked; } });
+    const zona = K.dropzone({ id: 'foto-in', label: 'Tirar ou escolher fotos', hint: 'JPG ou PNG · até ' + MAX_DIA + ' por dia · comprimidas automaticamente', accept: 'image/*', multiple: true, onFiles: async (files) => {
+      msg.textContent = 'Enviando…';
+      try { const r = await adicionarFotos(data, files, !visivel, legenda.value.trim().slice(0, 200), (t) => { msg.textContent = t; }); K.toast(r.n + ' foto(s) salvas em ' + K.br(data) + (r.ignoradas ? '; ' + r.ignoradas + ' acima do limite foram ignoradas' : '') + '.'); }
+      catch (e) { K.toast(e.code ? K.dbErro(e) : e.message, 'bad'); }
+      msg.textContent = ''; C.render();
+    } });
+    page.append(h('section', { class: 'card stack' }, h('h2', null, 'Anexar fotos de ' + K.br(data)), zona,
+      h('div', { class: 'form' }, h('label', { class: 'field full' }, h('span', null, 'Legenda'), legenda)),
+      h('label', { class: 'row', style: { gap: '6px' } }, chk, 'Visível para o cliente'), msg));
+    for (const interna of [false, true]) {
+      const box = h('section', { class: 'card stack' }, h('div', { class: 'row between' }, h('h2', null, interna ? 'Fotos internas' : 'Fotos visíveis ao cliente'), K.pill(interna ? 'só construtora e equipe' : 'aparecem no diário do cliente', interna ? 'plain' : 'accent')), h('p', { class: 'small faint' }, 'Carregando…'));
+      page.append(box);
+      miniaturas(data, interna).then((itens) => {
+        const lista = ordenadas(itens);
+        box.lastChild.remove();
+        if (!lista.length) { box.append(h('p', { class: 'small faint' }, 'Nenhuma foto neste dia.')); return; }
+        box.append(grade(lista, interna, (it) => h('div', { class: 'stack', style: { gap: '4px', marginTop: '6px' } },
+          h('input', { class: 'input', value: it.l || '', placeholder: 'Legenda', 'aria-label': 'Legenda', onchange: async (e) => { try { await legendar(data, it.id, interna, e.target.value.trim().slice(0, 200)); K.toast('Legenda salva.'); } catch (er) { K.toast(K.dbErro(er), 'bad'); } } }),
+          h('div', { class: 'row', style: { gap: '4px' } },
+            h('button', { class: 'btn sm', type: 'button', onclick: async () => { try { await moverFoto(data, it.id, interna); K.toast(interna ? 'Foto agora visível ao cliente.' : 'Foto movida para internas.'); C.render(); } catch (er) { K.toast(er.code ? K.dbErro(er) : er.message, 'bad'); } } }, interna ? 'Mostrar ao cliente' : 'Tornar interna'),
+            h('button', { class: 'btn ghost sm danger', type: 'button', 'aria-label': 'Apagar foto', onclick: async () => { if (!(await K.confirmar('Apagar foto', 'Apagar esta foto do diário de ' + K.br(data) + '?', 'Apagar', 'danger'))) return; try { await apagarFoto(data, it.id, interna); K.toast('Foto apagada.'); C.render(); } catch (er) { K.toast(K.dbErro(er), 'bad'); } } }, icon('trash'))))));
+      });
+    }
+  }
+
+  // ------------------------------------------------------------- PDF do dia
+  const pdfTxt = (s) => String(s == null ? '' : s).replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/[–—]/g, '-').replace(/…/g, '...').replace(/[^\x09\x0A\x0D\x20-\x7E -ÿ]/g, '');
+  async function exportarPdf(data) {
+    const S = C.S;
+    const pub = S.diario[data], int = S.interno['rdo-' + data] || {};
+    if (!pub) { K.toast('Salve o diário do dia antes de gerar o PDF.', 'bad'); return; }
+    try { await K.libs('jspdf', 'autotable'); } catch (e) { K.toast('Não foi possível carregar o gerador de PDF.', 'bad'); return; }
+    const doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' });
+    const W = 210, M = 15;
+    doc.setFillColor(...K.PDF.faixa); doc.rect(0, 0, W, 22, 'F'); doc.setTextColor(...K.PDF.faixaTxt); doc.setFontSize(14); doc.setFont('helvetica', 'bold'); doc.text(pdfTxt('RELATÓRIO DIÁRIO DE OBRA'), M, 14);
+    doc.setFontSize(9); doc.text(pdfTxt(K.br(data) + ' · ' + diaSemana(data)), W - M, 14, { align: 'right' });
+    doc.setTextColor(30, 30, 30); doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
+    let y = 32;
+    if (S.cfg && S.cfg.empresa) { doc.text(pdfTxt(S.cfg.empresa), M, y); y += 5; }
+    doc.text(pdfTxt('Obra: ' + (S.cfg ? S.cfg.nome : '')), M, y); y += 5; doc.text(pdfTxt('Endereço: ' + ((S.cfg && S.cfg.endereco) || '')), M, y); y += 5;
+    doc.text(pdfTxt('Clima: manhã ' + ((pub.clima || {}).manha || '-') + ' · tarde ' + ((pub.clima || {}).tarde || '-') + ' · ' + (int.condicao || '')), M, y); y += 4;
+    doc.autoTable({ startY: y + 2, head: [['Empresa', 'Função', 'Qtd.', 'Nomes']], body: (pub.efetivo || []).map((r) => [pdfTxt(r.empresa), pdfTxt(r.funcao), r.qtd ?? '', pdfTxt(r.nomes || '')]), theme: 'grid', styles: { fontSize: 9 }, headStyles: { fillColor: K.PDF.cab, textColor: K.PDF.cabTxt }, margin: { left: M, right: M } });
+    y = doc.lastAutoTable.finalY + 8;
+    const bloco = (t, v) => { doc.setFont('helvetica', 'bold'); if (y > 275) { doc.addPage(); y = 20; } doc.text(pdfTxt(t), M, y); y += 5; doc.setFont('helvetica', 'normal'); for (const l of doc.splitTextToSize(pdfTxt(v || '-'), W - 2 * M)) { if (y > 282) { doc.addPage(); y = 20; } doc.text(l, M, y); y += 4.6; } y += 4; };
+    bloco('O que foi feito', pub.atividades); bloco('Ocorrências', int.ocorrencias); bloco('Visitas e observações', int.observacoes);
+    const fotos = [];
+    for (const interna of [false, true]) for (const it of ordenadas(await miniaturas(data, interna))) { try { const f = await fotoCompleta(it.id, interna); if (f && imgOk(f.img)) fotos.push({ f, l: it.l, interna }); } catch (e) { /* pula */ } }
+    if (fotos.length) {
+      doc.addPage(); y = 20; doc.setFont('helvetica', 'bold'); doc.text(pdfTxt('Registro fotográfico'), M, y); y += 6; doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5);
+      // duas por linha, proporção preservada (retrato não pode sair achatado)
+      const cw = (W - 2 * M - 6) / 2, maxH = 80;
+      const dim = (f) => { let w = cw, hh = cw * (f.h / f.w); if (hh > maxH) { hh = maxH; w = maxH * (f.w / f.h); } return { w, h: hh }; };
+      for (let i = 0; i < fotos.length; i += 2) {
+        const par = fotos.slice(i, i + 2).map((p) => Object.assign({ d: dim(p.f) }, p));
+        const alt = Math.max(...par.map((p) => p.d.h));
+        if (y + alt + 12 > 285) { doc.addPage(); y = 20; }
+        par.forEach((p, col) => {
+          const x = M + col * (cw + 6) + (cw - p.d.w) / 2;
+          try { doc.addImage(p.f.img, 'JPEG', x, y, p.d.w, p.d.h); } catch (e) { /* imagem inválida */ }
+          doc.text(pdfTxt((p.l || '') + (p.interna ? ' [foto interna]' : '')), M + col * (cw + 6), y + alt + 4, { maxWidth: cw });
+        });
+        y += alt + 12;
+      }
+    }
+    const n = doc.getNumberOfPages(); doc.setPage(n);
+    let ya = Math.max(y + 12, 262); if (ya > 280) { doc.addPage(); ya = 40; }
+    doc.setFontSize(8); doc.line(M, ya, M + 70, ya); doc.line(W - M - 70, ya, W - M, ya); doc.text('Responsável técnico', M, ya + 4); doc.text('Encarregado / fiscal', W - M - 70, ya + 4);
+    await K.baixar('RDO_' + (S.cfg ? K.slug(S.cfg.codigo || S.cfg.nome) : 'obra') + '_' + data + '.pdf', doc.output('arraybuffer'));
+  }
+
+  window.ObraDiario = { renderCliente, renderEquipe, exportarPdf, _comprimir: comprimir };
+})();
+
+</script>
+<script>
 /* Diário de Obra — um artifact por obra.
    Papéis: construtora (editor: configura e lança), equipe (colaborador: lança e preenche o diário),
    cliente (leitor: vê só o painel). Dados no banco do artifact; custos e diário em "interno" (cliente não lê). */
@@ -1873,6 +2234,7 @@ ${JSON.stringify(trechos || {})}`;
     cronograma: { nome: 'Cronograma', icone: 'cronograma', roles: ['admin', 'equipe'] },
     lancar: { nome: 'Lançar avanço', icone: 'lancar', roles: ['admin', 'equipe'] },
     diario: { nome: 'Diário de obra', icone: 'diario', roles: ['admin', 'equipe'] },
+    mostruario: { nome: 'Diário da obra', icone: 'diario', roles: ['cliente'] },
     config: { nome: 'Configuração', icone: 'config', roles: ['admin'] },
     compartilhar: { nome: 'Link do cliente', icone: 'share', roles: ['admin'] },
   };
@@ -1886,7 +2248,7 @@ ${JSON.stringify(trechos || {})}`;
     for (const [k, v] of Object.entries(VIEWS)) if (pode(k)) nav.append(h('button', { class: 'nav', type: 'button', 'aria-current': S.view === k ? 'page' : null, onclick: () => irPara(k) }, icon(v.icone), v.nome));
     const papelTxt = { admin: 'Construtora · edição', equipe: 'Equipe de obra', cliente: 'Acompanhamento do cliente', carregando: 'Carregando…' }[papel()] || '';
     const side = h('aside', { class: 'side' },
-      h('div', { class: 'brand' }, h('span', { class: 'brand-mark' }, 'K'), h('div', null, 'Diário de Obra', h('small', null, S.cfg ? S.cfg.nome : 'Obra sem configuração'))),
+      h('div', { class: 'brand' }, h('span', { class: 'brand-mark' }, icon('obra')), h('div', null, 'Diário de Obra', h('small', null, S.cfg ? S.cfg.nome : 'Obra sem configuração'))),
       nav,
       S.role === 'admin' ? h('div', { class: 'nav-sec' }, 'Visualização') : '',
       S.role === 'admin' ? h('button', { class: 'nav', type: 'button', 'aria-pressed': S.preview ? 'true' : 'false', onclick: () => { S.preview = !S.preview; irPara('painel'); } }, icon('eye'), S.preview ? 'Sair da visão do cliente' : 'Ver como o cliente') : '',
@@ -1895,7 +2257,7 @@ ${JSON.stringify(trechos || {})}`;
       h('button', { class: 'btn ghost icon-btn menu-btn', type: 'button', 'aria-label': 'Menu', onclick: () => app.classList.toggle('menu-open') }, icon('menu')),
       h('div', { class: 'crumbs' }, h('span', { class: 'faint' }, S.cfg ? S.cfg.codigo || 'Obra' : 'Obra'), h('span', { class: 'sep' }, '/'), h('span', null, VIEWS[S.view].nome)),
       h('div', { class: 'grow' }),
-      S.preview ? h('span', { class: 'pill gold' }, 'Visão do cliente') : '');
+      S.preview ? h('span', { class: 'pill accent' }, 'Visão do cliente') : '');
     const main = h('main', { class: 'main' }, top, h('div', { class: 'content', id: 'content' }));
     app.replaceChildren(side, main);
   }
@@ -1927,7 +2289,7 @@ ${JSON.stringify(trechos || {})}`;
     if (!f && el && ativo && el.contains(ativo) && /INPUT|TEXTAREA|SELECT/.test(ativo.tagName) && S.view !== 'painel') { S.sujo = true; return; }
     shell();
     const c = contentEl();
-    const fn = { painel: vPainel, cronograma: vCronograma, lancar: vLancar, diario: vDiario, config: vConfig, compartilhar: vCompartilhar }[S.view];
+    const fn = { painel: vPainel, cronograma: vCronograma, lancar: vLancar, diario: vDiario, mostruario: vMostruario, config: vConfig, compartilhar: vCompartilhar }[S.view];
     try { fn(c); } catch (err) { console.error(err); c.replaceChildren(h('div', { class: 'page' }, h('div', { class: 'note bad' }, icon('alert'), 'Erro ao montar esta tela: ' + (err && err.message)))); }
   }
   document.addEventListener('focusout', () => { if (S.sujo) { S.sujo = false; setTimeout(renderDados, 50); } });
@@ -1947,6 +2309,7 @@ ${JSON.stringify(trechos || {})}`;
     const atrasoTxt = st.atrasoDias == null ? null : (st.atrasoDias <= -0.5 ? Math.round(-st.atrasoDias) + ' dias úteis de atraso' : st.atrasoDias >= 0.5 ? Math.round(st.atrasoDias) + ' dias úteis adiantada' : 'no ritmo previsto');
     page.append(
       h('header', { class: 'stack', id: 'cabecalho' },
+        cfg.empresa ? h('div', { class: 'eyebrow' }, cfg.empresa + ' · Acompanhamento de obra') : '',
         h('div', { class: 'row between' }, h('h1', null, cfg.nome), K.pill(st.situacao)),
         h('p', { class: 'muted small' }, [cfg.cliente, cfg.endereco, 'Período ' + K.br(cfg.inicio) + ' a ' + K.br(cfg.termino) + ' (' + st.diasTotal + ' dias úteis)'].filter(Boolean).join(' · ')),
         h('p', { style: { maxWidth: '78ch', fontSize: '14px' } },
@@ -1967,9 +2330,9 @@ ${JSON.stringify(trechos || {})}`;
         kpi('Dias úteis', st.diasDecorridos + ' / ' + st.diasTotal, 'decorridos')),
       h('section', { class: 'grid two', id: 'visao-geral' },
         h('div', { class: 'card', id: 'velocimetro' }, h('h2', null, 'Velocímetro'), h('div', { class: 'chart', id: 'g-gauge' }),
-          h('div', { class: 'legend' }, h('span', null, h('i', { class: 'sw', style: { background: 'var(--gold-2)' } }), 'Executado (ponteiro)'), h('span', null, h('i', { class: 'sw', style: { background: 'var(--fg)', width: '3px', height: '11px' } }), 'Previsto para a data'))),
+          h('div', { class: 'legend' }, h('span', null, h('i', { class: 'sw', style: { background: 'var(--accent-2)' } }), 'Executado (ponteiro)'), h('span', null, h('i', { class: 'sw', style: { background: 'var(--fg)', width: '3px', height: '11px' } }), 'Previsto para a data'))),
         h('div', { class: 'card', id: 'curva-s' }, h('h2', null, 'Curva S — previsto x executado'), h('div', { class: 'chart', id: 'g-curva' }),
-          h('div', { class: 'legend' }, h('span', null, h('i', { class: 'sw', style: { background: 'var(--fg-3)' } }), 'Previsto'), h('span', null, h('i', { class: 'sw', style: { background: 'var(--gold-2)' } }), 'Executado')))));
+          h('div', { class: 'legend' }, h('span', null, h('i', { class: 'sw', style: { background: 'var(--fg-3)' } }), 'Previsto'), h('span', null, h('i', { class: 'sw', style: { background: 'var(--accent-2)' } }), 'Executado')))));
     requestAnimationFrame(() => { desenharGauge(document.getElementById('g-gauge'), st); desenharCurva(document.getElementById('g-curva'), st); });
     // Visão do cliente termina na curva S; o detalhamento abaixo é só da construtora e da equipe.
     if (papel() === 'cliente') return;
@@ -2066,7 +2429,7 @@ ${JSON.stringify(trechos || {})}`;
     const arc = d3.arc().innerRadius(R - th).outerRadius(R).cornerRadius(2);
     const g = svg.append('g').attr('transform', `translate(${W / 2},${cy})`);
     g.append('path').attr('d', arc({ startAngle: ang(0), endAngle: ang(100) })).style('fill', 'var(--line)');
-    if (st.executado > 0) g.append('path').attr('d', arc({ startAngle: ang(0), endAngle: ang(st.executado) })).style('fill', 'var(--gold)');
+    if (st.executado > 0) g.append('path').attr('d', arc({ startAngle: ang(0), endAngle: ang(st.executado) })).style('fill', 'var(--accent)');
     for (const v of [25, 50, 75]) { const [tx, ty] = pt(v, R + 16); g.append('text').attr('x', tx).attr('y', ty + 4).attr('text-anchor', 'middle').text(v + '%'); }
     g.append('text').attr('x', -(R - th / 2)).attr('y', 16).attr('text-anchor', 'middle').text('0%');
     g.append('text').attr('x', R - th / 2).attr('y', 16).attr('text-anchor', 'middle').text('100%');
@@ -2074,7 +2437,7 @@ ${JSON.stringify(trechos || {})}`;
     g.append('line').attr('x1', p1x).attr('y1', p1y).attr('x2', p2x).attr('y2', p2y).style('stroke', 'var(--fg)').style('stroke-width', 3).style('stroke-linecap', 'round');
     const [nx, ny] = pt(st.executado, R - th - 10);
     g.append('line').attr('x1', 0).attr('y1', 0).attr('x2', nx).attr('y2', ny).style('stroke', 'var(--fg)').style('stroke-width', 4).style('stroke-linecap', 'round');
-    g.append('circle').attr('r', 8).style('fill', 'var(--fg)'); g.append('circle').attr('r', 3).style('fill', 'var(--gold)');
+    g.append('circle').attr('r', 8).style('fill', 'var(--fg)'); g.append('circle').attr('r', 3).style('fill', 'var(--accent)');
     g.append('text').attr('y', 44).attr('text-anchor', 'middle').style('font-size', Math.round(W * 0.09) + 'px').style('font-weight', 600).style('fill', 'var(--fg)').text(K.pct(st.executado));
     g.append('text').attr('y', 62).attr('text-anchor', 'middle').text('executado · previsto ' + K.pct(st.previsto));
   }
@@ -2098,10 +2461,10 @@ ${JSON.stringify(trechos || {})}`;
     svg.append('path').attr('d', ln(rows.map((r) => ({ t: r.t, v: r.previsto })))).style('fill', 'none').style('stroke', 'var(--fg-3)').style('stroke-width', 2).style('stroke-dasharray', '6 4');
     const ex = rows.filter((r) => r.executado != null);
     if (ex.length) {
-      svg.append('path').attr('d', d3.area().x((r) => x(r.t)).y0(H - m.b).y1((r) => y(r.executado))(ex)).style('fill', 'var(--gold)').style('opacity', 0.16);
-      svg.append('path').attr('d', ln(ex.map((r) => ({ t: r.t, v: r.executado })))).style('fill', 'none').style('stroke', 'var(--gold-2)').style('stroke-width', 2.5);
+      svg.append('path').attr('d', d3.area().x((r) => x(r.t)).y0(H - m.b).y1((r) => y(r.executado))(ex)).style('fill', 'var(--accent)').style('opacity', 0.16);
+      svg.append('path').attr('d', ln(ex.map((r) => ({ t: r.t, v: r.executado })))).style('fill', 'none').style('stroke', 'var(--accent-2)').style('stroke-width', 2.5);
       const last = ex[ex.length - 1];
-      svg.append('circle').attr('cx', x(last.t)).attr('cy', y(last.executado)).attr('r', 4.5).style('fill', 'var(--gold)').style('stroke', 'var(--gold-2)').style('stroke-width', 2);
+      svg.append('circle').attr('cx', x(last.t)).attr('cy', y(last.executado)).attr('r', 4.5).style('fill', 'var(--accent)').style('stroke', 'var(--accent-2)').style('stroke-width', 2);
     }
     const tip = h('div', { class: 'tip', hidden: true }); el.append(tip);
     const dot = svg.append('circle').attr('r', 4).style('fill', 'var(--fg)').style('display', 'none');
@@ -2127,7 +2490,7 @@ ${JSON.stringify(trechos || {})}`;
       const g = S.m.agrupar(ss, 'etapa')[0];
       const det = h('details', { class: 'card flush' });
       det.append(h('summary', { class: 'card-h', style: { cursor: 'pointer', listStyle: 'none' } },
-        h('div', { class: 'row', style: { minWidth: 0, flex: 1 } }, K.statusIcon(g && g.executado >= 99.95 ? 'done' : g && g.executado > 0 ? 'half' : 'dash', g && g.executado >= 99.95 ? 'var(--ok)' : 'var(--gold-2)'),
+        h('div', { class: 'row', style: { minWidth: 0, flex: 1 } }, K.statusIcon(g && g.executado >= 99.95 ? 'done' : g && g.executado > 0 ? 'half' : 'dash', g && g.executado >= 99.95 ? 'var(--ok)' : 'var(--accent-2)'),
           h('span', { class: 'mono faint' }, e.codigo), h('strong', { style: { minWidth: 0 } }, e.nome), h('span', { class: 'tag' }, e.grupo || '—')),
         h('div', { class: 'row small muted' }, K.dm(g ? g.inicio : e.inicio) + ' → ' + K.dm(g ? g.termino : e.termino), h('span', null, 'peso ' + K.pct(g ? g.peso : 0)), g ? K.pill(g.situacao) : '')));
       const tb = h('tbody');
@@ -2160,9 +2523,9 @@ ${JSON.stringify(trechos || {})}`;
       if (f.mostrar === 'previstos' && !S.pend.has(s.id) && (s.inicio > f.data || cur >= 100)) continue;
       n++;
       const box = h('input', { class: 'input', type: 'number', min: 0, max: 100, step: 5, id: 'v-' + s.id, inputmode: 'numeric', 'aria-label': 'Novo percentual de ' + s.descricao + ' em ' + s.ambiente, style: { width: '76px', textAlign: 'right' }, value: S.pend.has(s.id) ? S.pend.get(s.id) : cur });
-      const marca = () => { const v = Number(box.value); if (box.value !== '' && v >= 0 && v <= 100 && v !== cur) { S.pend.set(s.id, v); box.style.borderColor = 'var(--gold-2)'; box.style.background = 'var(--gold-soft)'; } else { S.pend.delete(s.id); box.style.borderColor = ''; box.style.background = ''; } barraSalvar(); };
+      const marca = () => { const v = Number(box.value); if (box.value !== '' && v >= 0 && v <= 100 && v !== cur) { S.pend.set(s.id, v); box.style.borderColor = 'var(--accent-2)'; box.style.background = 'var(--accent-soft)'; } else { S.pend.delete(s.id); box.style.borderColor = ''; box.style.background = ''; } barraSalvar(); };
       box.addEventListener('input', marca);
-      if (S.pend.has(s.id)) { box.style.borderColor = 'var(--gold-2)'; box.style.background = 'var(--gold-soft)'; }
+      if (S.pend.has(s.id)) { box.style.borderColor = 'var(--accent-2)'; box.style.background = 'var(--accent-soft)'; }
       const chips = h('div', { class: 'row', style: { gap: '4px', flexWrap: 'nowrap' } }, [25, 50, 75, 100].map((v) => h('button', { class: 'btn sm', type: 'button', onclick: () => { box.value = v; marca(); } }, v + '%')));
       tb.append(h('tr', null, h('td', null, h('div', null, s.ambiente), h('div', { class: 'small faint mono' }, s.etapa)), h('td', { class: 'w' }, s.descricao, h('div', { class: 'small faint' }, K.dm(s.inicio) + ' a ' + K.dm(s.termino))),
         h('td', { class: 'n' }, K.pct(cur, 0)), h('td', { class: 'n' }, box), h('td', null, chips)));
@@ -2206,79 +2569,17 @@ ${JSON.stringify(trechos || {})}`;
   function nomeDe(id) { if (!id) return '—'; if (S.nomes[id] != null) return S.nomes[id] || 'Equipe'; S.nomes[id] = ''; (async () => { try { const u = K.cap.user; if (!u || !u.profiles) return; const ps = await u.profiles([id]); S.nomes[id] = (ps[id] && ps[id].name) || 'Equipe'; renderDados(); } catch (e) { /* sem nome */ } })(); return 'Equipe'; }
   const sel = (id, opts, val, on) => { const s = h('select', { class: 'input', id }); for (const [v, t] of opts) s.append(h('option', { value: v }, t)); s.value = val; s.addEventListener('change', () => on(s.value)); return s; };
 
-  // ============================================================ DIÁRIO (RDO)
+  // ============================================================ DIÁRIO (fotos e mostruário em diario.js)
   S.rdoData = K.today();
-  const CLIMA = ['Bom', 'Nublado', 'Chuva fraca', 'Chuva forte', 'Impraticável'];
-  function vDiario(c) {
-    const page = h('div', { class: 'page' }); c.append(page);
-    const id = 'rdo-' + S.rdoData;
-    const doc = S.interno[id] || {};
-    const anterior = Object.keys(S.interno).filter((k) => k.startsWith('rdo-') && k < id).sort().pop();
-    const efetivo = (doc.efetivo || (anterior && S.interno[anterior].efetivo) || [{ empresa: '', funcao: '', qtd: '' }]).map((r) => Object.assign({}, r));
-    const lancDia = S.medicoes.filter((m) => m.data === S.rdoData);
-    const sug = [];
-    if (S.m) for (const m of lancDia) for (const [sid, v] of Object.entries(m.valores || {})) { const s = S.m.servicos.find((x) => x.id === sid); if (s) sug.push(s.ambiente + ' – ' + s.descricao + ': ' + v + '%'); }
-    page.append(h('div', { class: 'row between' }, h('h1', null, 'Diário de obra'), h('div', { class: 'row' },
-      h('input', { class: 'input', type: 'date', id: 'rdo-data', value: S.rdoData, style: { width: '160px' }, onchange: (e) => { S.rdoData = e.target.value || K.today(); render(); } }),
-      h('button', { class: 'btn', type: 'button', onclick: () => exportarRdo(id) }, icon('download'), 'PDF'))),
-      h('p', { class: 'small faint' }, 'Registro diário da obra (clima, efetivo, atividades e ocorrências). Fica só para a construtora e a equipe; o cliente não vê.'));
-    const f = h('form', { class: 'stack lg', id: 'rdo-form' });
-    const climaSel = (k, v) => sel('rdo-' + k, CLIMA.map((x) => [x, x]), v || 'Bom', () => {});
-    const efTb = h('tbody');
-    const linhaEf = (r) => { const tr = h('tr', null, h('td', null, h('input', { class: 'input', 'data-k': 'empresa', value: r.empresa || '', placeholder: 'Empresa' })), h('td', null, h('input', { class: 'input', 'data-k': 'funcao', value: r.funcao || '', placeholder: 'Função' })), h('td', null, h('input', { class: 'input', 'data-k': 'qtd', type: 'number', min: 0, value: r.qtd ?? '', style: { width: '80px' } })), h('td', null, h('button', { class: 'btn ghost sm', type: 'button', 'aria-label': 'Remover linha', onclick: () => tr.remove() }, icon('x')))); efTb.append(tr); };
-    efetivo.forEach(linhaEf);
-    f.append(
-      h('div', { class: 'card form' }, h('label', { class: 'field' }, h('span', null, 'Clima — manhã'), climaSel('manha', doc.clima && doc.clima.manha)), h('label', { class: 'field' }, h('span', null, 'Clima — tarde'), climaSel('tarde', doc.clima && doc.clima.tarde)),
-        h('label', { class: 'field' }, h('span', null, 'Condição de trabalho'), sel('rdo-cond', [['Praticável', 'Praticável'], ['Parcialmente praticável', 'Parcialmente praticável'], ['Impraticável', 'Impraticável']], doc.condicao || 'Praticável', () => {}))),
-      h('div', { class: 'card flush' }, h('div', { class: 'card-h' }, h('h2', null, 'Efetivo'), h('button', { class: 'btn sm', type: 'button', onclick: () => linhaEf({}) }, icon('plus'), 'Linha')),
-        h('div', { class: 'tw' }, h('table', { class: 't' }, h('thead', null, h('tr', null, ['Empresa', 'Função', 'Qtd.', ''].map((t) => h('th', null, t)))), efTb))),
-      h('label', { class: 'field' }, h('span', null, 'Atividades executadas'), h('textarea', { class: 'input', id: 'rdo-ativ', rows: 5 }, doc.atividades || sug.join('\n'))),
-      h('label', { class: 'field' }, h('span', null, 'Ocorrências (atrasos, acidentes, falta de material, interferências)'), h('textarea', { class: 'input', id: 'rdo-ocor', rows: 3 }, doc.ocorrencias || '')),
-      h('label', { class: 'field' }, h('span', null, 'Visitas e observações'), h('textarea', { class: 'input', id: 'rdo-obs', rows: 3 }, doc.observacoes || '')),
-      h('div', { class: 'row end' }, doc.salvo_em ? h('span', { class: 'small faint' }, 'Salvo ' + K.quando(doc.salvo_em) + ' por ' + nomeDe(doc.autor)) : '', h('button', { class: 'btn primary', type: 'submit' }, icon('check'), 'Salvar diário de ' + K.br(S.rdoData))));
-    f.addEventListener('submit', async (ev) => {
-      ev.preventDefault();
-      const ef = [...efTb.querySelectorAll('tr')].map((tr) => Object.fromEntries([...tr.querySelectorAll('input')].map((i) => [i.dataset.k, i.dataset.k === 'qtd' ? (i.value === '' ? null : Number(i.value)) : i.value.trim()]))).filter((r) => r.empresa || r.funcao || r.qtd);
-      const body = { data: S.rdoData, clima: { manha: f.querySelector('#rdo-manha').value, tarde: f.querySelector('#rdo-tarde').value }, condicao: f.querySelector('#rdo-cond').value, efetivo: ef,
-        atividades: f.querySelector('#rdo-ativ').value.slice(0, 20000), ocorrencias: f.querySelector('#rdo-ocor').value.slice(0, 20000), observacoes: f.querySelector('#rdo-obs').value.slice(0, 20000), autor: S.uid, salvo_em: new Date().toISOString() };
-      try { await K.cap.db.doc('interno/' + id).set(body); K.toast('Diário de ' + K.br(S.rdoData) + ' salvo.'); } catch (e) { K.toast(K.dbErro(e), 'bad'); }
-    });
-    page.append(f);
-    const dias = Object.keys(S.interno).filter((k) => k.startsWith('rdo-')).sort().reverse().slice(0, 30);
-    if (dias.length) page.append(h('div', { class: 'card flush' }, h('div', { class: 'card-h' }, h('h2', null, 'Dias registrados')), h('div', { class: 'tw' }, h('table', { class: 't' }, h('tbody', null, dias.map((k) => { const d = S.interno[k]; const tot = (d.efetivo || []).reduce((s, r) => s + (Number(r.qtd) || 0), 0); return h('tr', { style: { cursor: 'pointer' }, onclick: () => { S.rdoData = d.data; render(); } }, h('td', null, K.br(d.data)), h('td', null, (d.clima && d.clima.manha) + ' / ' + (d.clima && d.clima.tarde)), h('td', { class: 'n' }, tot + ' pessoas'), h('td', { class: 'small muted' }, (d.ocorrencias || '').slice(0, 80))); }))))));
-  }
-  const pdfTxt = (s) => String(s == null ? '' : s).replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/[–—]/g, '-').replace(/…/g, '...').replace(/[^\x09\x0A\x0D\x20-\x7E -ÿ]/g, '');
-  async function exportarRdo(id) {
-    const d = S.interno[id];
-    if (!d) { K.toast('Salve o diário antes de gerar o PDF.', 'bad'); return; }
-    try { await K.libs('jspdf', 'autotable'); } catch (e) { K.toast('Não foi possível carregar o gerador de PDF.', 'bad'); return; }
-    const doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' });
-    const W = 210, M = 15;
-    doc.setFillColor(35, 31, 32); doc.rect(0, 0, W, 22, 'F'); doc.setTextColor(233, 212, 57); doc.setFontSize(14); doc.setFont('helvetica', 'bold'); doc.text('RELATÓRIO DIÁRIO DE OBRA', M, 14);
-    doc.setTextColor(255, 255, 255); doc.setFontSize(9); doc.text(pdfTxt(K.br(d.data)), W - M, 14, { align: 'right' });
-    doc.setTextColor(30, 30, 30); doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
-    let y = 32;
-    doc.text(pdfTxt('Obra: ' + (S.cfg ? S.cfg.nome : '')), M, y); y += 5; doc.text(pdfTxt('Endereço: ' + ((S.cfg && S.cfg.endereco) || '')), M, y); y += 5;
-    doc.text(pdfTxt('Clima: manhã ' + d.clima.manha + ' · tarde ' + d.clima.tarde + ' · ' + d.condicao), M, y); y += 4;
-    doc.autoTable({ startY: y + 2, head: [['Empresa', 'Função', 'Qtd.']], body: (d.efetivo || []).map((r) => [pdfTxt(r.empresa), pdfTxt(r.funcao), r.qtd ?? '']), theme: 'grid', styles: { fontSize: 9 }, headStyles: { fillColor: [233, 212, 57], textColor: [35, 31, 32] }, margin: { left: M, right: M } });
-    y = doc.lastAutoTable.finalY + 8;
-    for (const [t, v] of [['Atividades executadas', d.atividades], ['Ocorrências', d.ocorrencias], ['Visitas e observações', d.observacoes]]) {
-      doc.setFont('helvetica', 'bold'); doc.text(pdfTxt(t), M, y); y += 5; doc.setFont('helvetica', 'normal');
-      const lines = doc.splitTextToSize(pdfTxt(v || '—'), W - 2 * M);
-      for (const l of lines) { if (y > 280) { doc.addPage(); y = 20; } doc.text(l, M, y); y += 4.6; }
-      y += 4;
-    }
-    if (y > 260) { doc.addPage(); y = 30; }
-    y = Math.max(y + 10, 255); doc.line(M, y, M + 70, y); doc.line(W - M - 70, y, W - M, y);
-    doc.setFontSize(8); doc.text('Responsável técnico', M, y + 4); doc.text('Encarregado / fiscal', W - M - 70, y + 4);
-    await K.baixar('RDO_' + (S.cfg ? K.slug(S.cfg.codigo || S.cfg.nome) : 'obra') + '_' + d.data + '.pdf', doc.output('arraybuffer'));
-  }
+  S.diario = {};
+  function vDiario(c) { window.ObraDiario.renderEquipe(c, ctx); }
+  function vMostruario(c) { window.ObraDiario.renderCliente(c, ctx); }
 
   // ============================================================ COMPARTILHAR
   function vCompartilhar(c) {
     c.append(h('div', { class: 'page', style: { maxWidth: '760px' } },
       h('h1', null, 'Link do cliente'),
-      h('p', { class: 'muted' }, 'O cliente usa o mesmo endereço deste app. Quem só tem permissão de leitura vê apenas o topo do Painel: situação da obra, previsto x executado, desvio, atraso em dias úteis, término projetado, velocímetro e curva S. Tabelas de etapas, atrasos, ambientes, marcos e programação ficam só para a construtora e a equipe. Lançamentos, diário, custos e configuração ficam ocultos e o banco recusa a leitura desses dados para ele.'),
+      h('p', { class: 'muted' }, 'O cliente usa o mesmo endereço deste app. Quem só tem permissão de leitura vê o topo do Painel (situação da obra, previsto x executado, desvio, atraso em dias úteis, término projetado, velocímetro e curva S) e o Diário da obra (o que foi feito em cada dia, quem esteve na obra e as fotos marcadas como visíveis). Tabelas de etapas, atrasos, ambientes, marcos, programação, ocorrências, observações e fotos internas ficam só para a construtora e a equipe; o banco recusa esses dados ao cliente. Lançamentos, diário, custos e configuração ficam ocultos e o banco recusa a leitura desses dados para ele.'),
       h('div', { class: 'card stack' }, h('h2', null, 'Como compartilhar'),
         h('ol', { class: 'stack', style: { paddingLeft: '18px', margin: 0 } },
           h('li', null, 'No claude.ai, abra este app e clique em Compartilhar.'),
@@ -2290,7 +2591,7 @@ ${JSON.stringify(trechos || {})}`;
 
   // ============================================================ CONFIGURAÇÃO
   function vConfig(c) { if (window.ObraConfig) window.ObraConfig.render(c, ctx); else c.textContent = 'Módulo de configuração não carregou.'; }
-  const ctx = { S, render, irPara, recalcular };
+  const ctx = { S, render, irPara, recalcular, sel: (...a) => sel(...a), nomeDe: (id) => nomeDe(id) };
 
   // ============================================================ início
   shell();
@@ -2304,8 +2605,9 @@ ${JSON.stringify(trechos || {})}`;
   const assinarInterno = () => db.collection('interno').onSnapshot((q) => { S.interno = Object.fromEntries(q.docs.map((d) => [d.id, d.data()])); if (S.view === 'diario' || S.view === 'config') renderDados(); }, () => {});
   if (!admin) { try { const a = await db.doc('interno/acesso').get(); if (a.exists) S.role = 'equipe'; } catch (e) { /* leitor */ } }
   if (S.role !== 'cliente') assinarInterno();
-  db.doc('obra/config').onSnapshot((s) => { S.cfg = s.exists ? s.data() : null; if (S.cfg && S.cfg.inicio && S.ref < S.cfg.inicio && !S.refManual) { /* mantém hoje */ } recalcular(); renderDados(); }, () => {});
+  db.doc('obra/config').onSnapshot((s) => { S.cfg = s.exists ? s.data() : null; K.aplicarCor(S.cfg && S.cfg.cor); recalcular(); renderDados(); }, () => {});
   db.collection('etapas').onSnapshot((q) => { S.etapas = q.docs.map((d) => Object.assign({ _id: d.id }, d.data())).sort((a, b) => (a.ordem ?? 0) - (b.ordem ?? 0) || String(a.codigo).localeCompare(String(b.codigo), 'pt-BR', { numeric: true })); recalcular(); renderDados(); }, () => {});
+  db.collection('diario').orderBy('data', 'desc').limit(400).onSnapshot((q) => { S.diario = Object.fromEntries(q.docs.map((d) => [d.id, d.data()])); if (S.view === 'diario' || S.view === 'mostruario') renderDados(); }, () => {});
   db.collection('medicoes').orderBy('data').limit(1000).onSnapshot((q) => { S.medicoes = q.docs.map((d) => Object.assign({ _id: d.id }, d.data())); recalcular(); renderDados(); }, () => {});
   const v0 = (location.hash || '').slice(1);
   S.view = VIEWS[v0] && pode(v0) ? v0 : 'painel';
